@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0a0e27">
+<title>萌宠世界 · 1.0 演示</title>
+<style>
+:root{
+  --cyan:#4dd0e1;--cyan2:#3aa8ff;--purple:#a78bfa;--pink:#f472b6;
+  --gold:#fbbf24;--green:#34d399;--red:#f87171;
+  --ink:#eef1ff;--muted:#8b95c4;--glass:rgba(255,255,255,.06);--line:rgba(255,255,255,.13);
+  --q-common:#cbd5e1;--q-rare:#60a5fa;--q-epic:#a78bfa;--q-legend:#f472b6;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:#05060f;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+body{display:flex;justify-content:center;min-height:100vh}
+.phone{position:relative;width:min(430px,100vw);height:min(860px,100vh);overflow:hidden;background:radial-gradient(ellipse 80% 50% at 50% -5%,#2a2a6b 0%,#161a44 40%,#0a0e27 78%,#07091a 100%)}
+.stars{position:absolute;inset:0;pointer-events:none;z-index:0}
+.stars i{position:absolute;border-radius:50%;background:#fff;animation:twinkle 3s ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:.12;transform:scale(.7)}50%{opacity:.85;transform:scale(1.2)}}
+.statusbar{position:relative;z-index:8;display:flex;align-items:center;justify-content:space-between;padding:9px 18px 2px;font-size:11px;font-weight:800}
+.statusbar .r{display:flex;align-items:center;gap:5px}
+.sig{display:flex;align-items:flex-end;gap:2px;height:9px}.sig i{width:3px;background:#fff;border-radius:1px}
+.sig i:nth-child(1){height:3px}.sig i:nth-child(2){height:5px}.sig i:nth-child(3){height:7px}.sig i:nth-child(4){height:9px}
+.bat{width:20px;height:10px;border:1.5px solid #fff;border-radius:3px;padding:1px;position:relative}.bat::after{content:"";position:absolute;right:-4px;top:2px;width:2px;height:4px;background:#fff;border-radius:0 2px 2px 0}.bat i{display:block;height:100%;background:var(--cyan);border-radius:1px}
+.app{position:absolute;inset:30px 0 0;z-index:2}
+.page{display:none;position:absolute;inset:0;padding:6px 14px 78px;flex-direction:column;overflow-y:auto;animation:pin .3s ease}
+.page.active{display:flex}.page::-webkit-scrollbar{display:none}
+@keyframes pin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.hd{display:flex;align-items:center;justify-content:space-between;height:44px;margin-bottom:4px}
+.hd h1{margin:0;font-size:16px;font-weight:900;letter-spacing:1px}.hd .sub{font-size:10px;color:var(--muted);font-weight:700}
+.card{background:linear-gradient(145deg,rgba(255,255,255,.1),rgba(255,255,255,.035));border:1px solid var(--line);border-radius:18px;backdrop-filter:blur(14px);box-shadow:0 8px 26px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.1)}
+.pill{display:inline-flex;align-items:center;gap:4px;font-size:9px;font-weight:800;padding:3px 8px;border-radius:999px}
+.pill.cyan{background:rgba(77,208,225,.15);color:var(--cyan);border:1px solid rgba(77,208,225,.35)}
+.pill.gold{background:rgba(251,191,36,.14);color:var(--gold);border:1px solid rgba(251,191,36,.35)}
+.pill.pink{background:rgba(244,114,182,.14);color:var(--pink);border:1px solid rgba(244,114,182,.35)}
+.pill.red{background:rgba(248,113,113,.14);color:var(--red);border:1px solid rgba(248,113,113,.35)}
+/* 宠物展示 */
+.pet-card{position:relative;padding:12px 14px 14px;margin-bottom:10px}
+.pet-top{display:flex;align-items:center;gap:10px}
+.pet-top img{width:46px;height:46px;border-radius:14px;object-fit:cover;border:2px solid rgba(77,208,225,.55)}
+.pet-name{font-size:16px;font-weight:900}.pet-name small{font-size:10px;color:var(--muted);font-weight:700;margin-left:6px}
+.pet-tags{display:flex;gap:5px;margin-top:5px;flex-wrap:wrap}
+.stage{position:relative;height:260px;display:flex;align-items:center;justify-content:center;margin:6px 0 2px}
+.stage::before{content:"";position:absolute;width:230px;height:230px;border-radius:50%;background:radial-gradient(circle,rgba(77,208,225,.22),transparent 68%);bottom:6px;filter:blur(6px)}
+.ring{position:absolute;width:210px;height:210px;border-radius:50%;border:2px solid rgba(77,208,225,.3);bottom:14px;box-shadow:0 0 26px rgba(77,208,225,.2),inset 0 0 26px rgba(167,139,250,.18)}
+.sprite{width:250px;max-width:88%;position:relative;z-index:3;filter:drop-shadow(0 14px 20px rgba(0,0,0,.45));animation:idleFloat 3.2s ease-in-out infinite;transition:transform .12s;
+  -webkit-mask-image:radial-gradient(ellipse 72% 70% at 50% 46%,#000 56%,transparent 100%);mask-image:radial-gradient(ellipse 72% 70% at 50% 46%,#000 56%,transparent 100%)}
+@keyframes idleFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.sprite.act-bite{animation:actBite .5s ease}
+.sprite.act-yawn{animation:actYawn .8s ease}
+.sprite.act-cuddle{animation:actCuddle .7s ease}
+@keyframes actBite{0%,100%{transform:translateY(0)}50%{transform:translateY(-18px) scale(1.06)}}
+@keyframes actYawn{0%,100%{transform:scale(1)}50%{transform:scale(1.05,.95)}}
+@keyframes actCuddle{0%,100%{transform:rotate(0)}30%{transform:rotate(-8deg)}70%{transform:rotate(8deg)}}
+.bubble{position:absolute;z-index:6;top:6px;left:50%;transform:translateX(-50%);background:rgba(255,255,255,.95);color:#273;font-size:11px;font-weight:800;padding:8px 12px;border-radius:14px 14px 14px 4px;box-shadow:0 8px 20px rgba(0,0,0,.3);opacity:0;transition:.2s;white-space:nowrap;max-width:86%;overflow:hidden;text-overflow:ellipsis}
+.bubble.show{opacity:1;transform:translateX(-50%) translateY(-4px)}
+.act-hint{position:absolute;z-index:5;bottom:6px;left:50%;transform:translateX(-50%);font-size:9px;color:var(--muted);background:rgba(0,0,0,.3);padding:3px 10px;border-radius:8px}
+.gear-badge{position:absolute;z-index:4;font-size:20px;filter:drop-shadow(0 3px 5px rgba(0,0,0,.5));animation:pop .3s ease}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+.bars{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:2px 0 10px}
+.bar{padding:9px 10px}.bar .lb{display:flex;justify-content:space-between;font-size:9px;color:var(--muted);font-weight:800;margin-bottom:6px}
+.bar .lb b{color:var(--ink)}.track{height:6px;border-radius:6px;background:rgba(255,255,255,.1);overflow:hidden}
+.track i{display:block;height:100%;border-radius:6px;transition:width .4s ease}
+.f-mood{background:linear-gradient(90deg,#f472b6,#ff9ec7)}.f-hunger{background:linear-gradient(90deg,#fbbf24,#ffd97a)}.f-int{background:linear-gradient(90deg,#4dd0e1,#7ee8f5)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:10px}
+.stat{padding:10px 6px;text-align:center}.stat .ic{font-size:16px}.stat b{display:block;font-size:15px;font-weight:900;margin-top:2px}.stat small{font-size:9px;color:var(--muted)}
+.stat .plus{font-size:9px;color:var(--green);font-weight:800}
+.sect-t{font-size:11px;font-weight:900;color:var(--muted);letter-spacing:.5px;margin:6px 0 8px;display:flex;justify-content:space-between}
+.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}
+.act{border:none;border-radius:16px;padding:12px 4px;color:#fff;font-size:11px;font-weight:900;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;transition:transform .12s}
+.act:active{transform:scale(.94)}.act .e{font-size:20px}
+.act.a1{background:linear-gradient(135deg,#fbbf24,#ff9e5e)}.act.a2{background:linear-gradient(135deg,#f472b6,#a78bfa)}.act.a3{background:linear-gradient(135deg,#4dd0e1,#3aa8ff)}
+.motion-t{font-size:10px;font-weight:900;color:var(--muted);margin:2px 0 6px}
+.motions{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+.motion{border:1px solid var(--line);background:rgba(255,255,255,.05);border-radius:12px;padding:8px 2px;color:var(--ink);font-size:9px;font-weight:800;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
+.motion:active{transform:scale(.94)}.motion .e{font-size:18px}
+/* 装备 */
+.gear-slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.slot{padding:12px 6px;text-align:center;cursor:pointer}.slot .e{font-size:22px}.slot b{display:block;font-size:10px;margin-top:3px}.slot small{font-size:9px;color:var(--muted)}
+.slot.empty{border-style:dashed;opacity:.7}
+.item{display:flex;align-items:center;gap:10px;padding:10px 12px;margin-bottom:8px}
+.item .ic{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;background:rgba(255,255,255,.06);border:1px solid var(--line)}
+.item .info{flex:1}.item .nm{font-size:12px;font-weight:900}.item .nm .q{font-size:9px;font-weight:800;margin-left:5px}
+.item .bon{font-size:9.5px;color:var(--muted);margin-top:3px}
+.item button{border:none;border-radius:10px;padding:7px 12px;font-size:10px;font-weight:900;color:#fff;cursor:pointer}
+.item button.on{background:linear-gradient(135deg,#4dd0e1,#3aa8ff)}.item button.off{background:rgba(255,255,255,.12);border:1px solid var(--line)}
+/* 冒险：关卡/远征 */
+.seg{display:flex;gap:4px;background:rgba(0,0,0,.25);border-radius:11px;padding:3px;margin-bottom:10px}
+.seg button{flex:1;border:none;background:none;color:var(--muted);font-size:11px;font-weight:900;padding:8px;border-radius:8px;cursor:pointer}
+.seg button.on{background:linear-gradient(135deg,rgba(77,208,225,.3),rgba(167,139,250,.3));color:#fff}
+.stage-card{position:relative;padding:14px;margin-bottom:10px;overflow:hidden;display:flex;align-items:center;gap:12px;cursor:pointer}
+.stage-card .thumb{width:56px;height:56px;border-radius:14px;object-fit:cover;border:1px solid var(--line);flex:none;background:#0a0e27}
+.stage-card .info{flex:1;min-width:0}.stage-card .nm{font-size:13px;font-weight:900}.stage-card .ds{font-size:9.5px;color:var(--muted);margin-top:3px;line-height:1.5}
+.stage-card .go{font-size:10px;font-weight:900;color:var(--cyan)}
+/* 战斗场景 */
+.battle{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line);background-size:cover;background-position:center;min-height:440px;display:flex;flex-direction:column;justify-content:space-between;padding:10px}
+.battle .veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,14,39,.35),rgba(10,14,39,.15) 50%,rgba(10,14,39,.55));z-index:0}
+.fighter{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center}
+.monster-side{align-self:stretch;display:flex;flex-direction:column;align-items:center}
+.fighter .name{font-size:11px;font-weight:900;margin-bottom:3px;text-shadow:0 2px 6px #000}
+.fighter .sprite{width:130px;max-width:60%}
+.fighter.monster .sprite{width:120px}
+.hpbar{width:150px;height:9px;border-radius:9px;background:rgba(0,0,0,.45);border:1px solid var(--line);overflow:hidden;margin-top:4px}
+.hpbar i{display:block;height:100%;background:linear-gradient(90deg,#34d399,#6ee7b7);transition:width .3s}
+.hpbar.mon i{background:linear-gradient(90deg,#f87171,#fca5a5)}
+.hpbar small{display:block;text-align:center;font-size:8px;color:#fff;margin-top:1px}
+.vsline{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;gap:8px;margin:2px 0}
+.vsline .vs{font-size:22px;font-weight:900;color:var(--gold);text-shadow:0 0 12px rgba(251,191,36,.7)}
+.battle-log{position:relative;z-index:2;min-height:44px;max-height:70px;overflow-y:auto;font-size:9.5px;color:#dfe6ff;line-height:1.7;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:10px;padding:6px 9px}
+.battle-log::-webkit-scrollbar{display:none}
+.dmg{position:absolute;z-index:6;font-size:18px;font-weight:900;color:var(--gold);text-shadow:0 2px 6px #000;animation:dmgUp .8s ease forwards;pointer-events:none}
+@keyframes dmgUp{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-30px)}}
+.btn-start{width:100%;border:none;border-radius:14px;padding:13px;color:#fff;font-size:12px;font-weight:900;cursor:pointer;background:linear-gradient(135deg,#a78bfa,#6d5ce7);box-shadow:0 8px 20px rgba(167,139,250,.3)}
+.btn-start:disabled{opacity:.6;cursor:wait}
+/* 我的 */
+.profile{display:flex;align-items:center;gap:12px;padding:16px;margin-bottom:12px}
+.profile img{width:56px;height:56px;border-radius:18px;border:2px solid rgba(77,208,225,.55)}
+.profile .nm{font-size:16px;font-weight:900}.profile .lv{font-size:10px;color:var(--muted);margin-top:3px}
+.wallet{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;margin-bottom:12px}
+.wallet .v{font-size:20px;font-weight:900;color:var(--gold)}
+.menu{padding:6px 4px}.mrow{display:flex;align-items:center;justify-content:space-between;padding:12px;font-size:12px;font-weight:700;border-bottom:1px solid var(--line)}
+.mrow:last-child{border-bottom:none}.mrow .arrow{color:var(--muted)}
+.btn-reset{width:100%;margin-top:14px;border:1px solid rgba(244,114,182,.4);border-radius:12px;padding:10px;background:rgba(244,114,182,.1);color:var(--pink);font-size:11px;font-weight:900;cursor:pointer}
+/* 导航 */
+.tabbar{position:absolute;z-index:9;left:0;right:0;bottom:0;height:64px;display:grid;grid-template-columns:repeat(4,1fr);background:rgba(10,14,39,.86);border-top:1px solid var(--line);backdrop-filter:blur(16px)}
+.tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--muted);font-size:9px;font-weight:800;cursor:pointer;position:relative}
+.tab .e{font-size:19px;filter:grayscale(.6);opacity:.7;transition:.15s}
+.tab.on{color:var(--cyan)}.tab.on .e{filter:none;opacity:1;transform:translateY(-1px)}
+.tab.on::before{content:"";position:absolute;top:0;width:22px;height:3px;border-radius:0 0 3px 3px;background:var(--cyan);box-shadow:0 0 10px var(--cyan)}
+/* 弹窗 */
+.mask{position:absolute;z-index:20;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:24px;backdrop-filter:blur(4px)}
+.mask.show{display:flex}
+.modal{width:100%;padding:20px;border-radius:20px;text-align:center;animation:pop .3s ease}
+.modal h3{margin:0 0 6px;font-size:18px;font-weight:900}.modal p{font-size:10.5px;color:var(--muted);margin:0 0 14px}
+.loot{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+.loot .l{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-size:12px;font-weight:800}
+.btn-ok{border:none;border-radius:12px;padding:11px;width:100%;color:#fff;font-size:12px;font-weight:900;cursor:pointer;background:linear-gradient(135deg,#4dd0e1,#3aa8ff)}
+.toast{position:absolute;z-index:30;left:50%;bottom:80px;transform:translateX(-50%) translateY(10px);background:rgba(255,255,255,.95);color:#263;font-size:11px;font-weight:800;padding:9px 14px;border-radius:12px;opacity:0;transition:.25s;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.demo-tag{position:absolute;z-index:7;top:34px;right:14px;font-size:8px;font-weight:800;color:var(--muted);background:rgba(0,0,0,.25);padding:3px 7px;border-radius:8px;max-width:130px;text-align:right;line-height:1.3}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="stars" id="stars"></div>
+  <div class="statusbar"><span>9:41</span><div class="r"><div class="sig"><i></i><i></i><i></i><i></i></div><span>●●●</span><div class="bat"><i style="width:72%"></i></div></div></div>
+  <div class="demo-tag" style="top:74px">1.0 演示 · 2D 动作帧</div>
+
+  <div class="app">
+    <!-- 宠物页 -->
+    <div class="page active" id="page-pet">
+      <div class="hd"><h1>我的宠物</h1><span class="sub">萌宠世界</span></div>
+      <div class="card pet-card">
+        <div class="pet-top">
+          <img src="assets/pet-idle.png" alt="">
+          <div style="flex:1"><div class="pet-name">星宝 <small>Lv.<span id="petLv">5</span></small></div>
+            <div class="pet-tags"><span class="pill cyan">霜蓝狐</span><span class="pill gold">★ 伙伴</span></div></div>
+        </div>
+        <div class="stage">
+          <div class="ring"></div><div class="bubble" id="bubble"></div>
+          <img class="sprite" id="petSprite" src="assets/pet-idle.png" alt="宠物">
+          <span class="gear-badge" id="badgeW" style="left:14%;top:52%;display:none">⚔️</span>
+          <span class="gear-badge" id="badgeT" style="left:66%;top:30%;display:none">🧥</span>
+          <span class="gear-badge" id="badgeS" style="left:70%;top:72%;display:none">👟</span>
+          <span class="act-hint" id="actHint">待机中</span>
+        </div>
+      </div>
+      <div class="bars">
+        <div class="card bar"><div class="lb"><span>心情</span><b id="moodV">80</b></div><div class="track"><i class="f-mood" id="moodBar" style="width:80%"></i></div></div>
+        <div class="card bar"><div class="lb"><span>饱食</span><b id="hungerV">70</b></div><div class="track"><i class="f-hunger" id="hungerBar" style="width:70%"></i></div></div>
+        <div class="card bar"><div class="lb"><span>亲密</span><b id="intV">60</b></div><div class="track"><i class="f-int" id="intBar" style="width:60%"></i></div></div>
+      </div>
+      <div class="motion-t">动作演示（连续帧播放）</div>
+      <div class="motions">
+        <div class="motion" onclick="playMotion('yawn')"><span class="e">😪</span>打哈欠</div>
+        <div class="motion" onclick="playMotion('cuddle')"><span class="e">🥰</span>撒娇</div>
+        <div class="motion" onclick="playMotion('bite')"><span class="e">😼</span>扑咬</div>
+        <div class="motion" onclick="playMotion('win')"><span class="e">🎉</span>胜利</div>
+      </div>
+      <div class="sect-t"><span>能力数值</span><span>基础 + 装备</span></div>
+      <div class="stats" id="stats"></div>
+      <div class="acts" style="margin-top:10px">
+        <button class="act a1" onclick="interact('feed')"><span class="e">🍖</span>喂食</button>
+        <button class="act a2" onclick="interact('pat')"><span class="e">👋</span>拍一拍</button>
+        <button class="act a3" onclick="interact('talk')"><span class="e">💬</span>说说话</button>
+      </div>
+    </div>
+
+    <!-- 装备页 -->
+    <div class="page" id="page-equip">
+      <div class="hd"><h1>装备</h1><span class="sub">已装备 <span id="equipCount">0</span>/3</span></div>
+      <div class="gear-slots" id="gearSlots"></div>
+      <div class="sect-t"><span>装备列表</span><span>点击穿戴 / 卸下</span></div>
+      <div id="gearList"></div>
+    </div>
+
+    <!-- 冒险页 -->
+    <div class="page" id="page-dungeon">
+      <div class="hd"><h1>冒险</h1><span class="sub">即时回合挑战</span></div>
+      <div id="adventureHome">
+        <div class="seg"><button class="on" id="tabStage" onclick="switchAdv('stage')">关卡</button><button id="tabExp" onclick="switchAdv('exp')">远征</button></div>
+        <div id="stageList"></div>
+        <div id="expList" style="display:none"></div>
+      </div>
+      <div id="battleView" style="display:none;flex:1;flex-direction:column">
+        <div class="battle" id="battle">
+          <div class="veil"></div>
+          <div class="fighter monster-side">
+            <div class="name" id="monName">星尘史莱姆</div>
+            <img class="sprite monster" id="monSprite" src="assets/monster-slime.png" alt="怪物">
+            <div class="hpbar mon"><i id="monHpBar" style="width:100%"></i></div>
+          </div>
+          <div class="vsline"><span class="vs">VS</span><span id="roundTag" style="font-size:10px;color:var(--muted);font-weight:800">回合 0</span></div>
+          <div class="fighter">
+            <img class="sprite" id="petBattleSprite" src="assets/pet-idle.png" alt="宠物">
+            <div class="name">星宝（我方）</div>
+            <div class="hpbar"><i id="petHpBar" style="width:100%"></i></div>
+          </div>
+          <div class="battle-log" id="battleLog">准备战斗…</div>
+        </div>
+        <button class="btn-start" id="btnFlee" onclick="fleeBattle()" style="margin-top:10px">返回冒险</button>
+      </div>
+    </div>
+
+    <!-- 我的页 -->
+    <div class="page" id="page-me">
+      <div class="hd"><h1>我的</h1><span class="sub">存档</span></div>
+      <div class="card profile"><img src="assets/pet-idle.png" alt=""><div><div class="nm">训练家</div><div class="lv">萌宠世界 · 1.0 演示账号</div></div></div>
+      <div class="card wallet"><div><div style="font-size:10px;color:var(--muted);font-weight:800">宠物口粮</div><div class="v">🍖 <span id="foodV">128</span></div></div><span class="pill gold">战斗产出</span></div>
+      <div class="card menu">
+        <div class="mrow"><span>🐾 我的宠物</span><span class="arrow" id="meLv">Lv.5 ›</span></div>
+        <div class="mrow"><span>🎒 已穿戴装备</span><span class="arrow" id="meEquip">0 件 ›</span></div>
+        <div class="mrow"><span>⚔️ 战斗胜利</span><span class="arrow" id="meWins">0 次 ›</span></div>
+      </div>
+      <button class="btn-reset" onclick="resetData()">重置演示数据</button>
+    </div>
+  </div>
+
+  <div class="tabbar">
+    <div class="tab on" data-p="pet"><span class="e">🐾</span>宠物</div>
+    <div class="tab" data-p="equip"><span class="e">🎒</span>装备</div>
+    <div class="tab" data-p="dungeon"><span class="e">⚔️</span>冒险</div>
+    <div class="tab" data-p="me"><span class="e">👤</span>我的</div>
+  </div>
+
+  <div class="mask" id="mask"><div class="card modal"><h3 id="mTitle">战斗胜利</h3><p id="mDesc">获得以下奖励</p><div class="loot" id="loot"></div><button class="btn-ok" onclick="closeModal()">收下</button></div></div>
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+/* 数据定义 */
+const A='assets/';
+const FRAMES={
+  idle:[A+'pet-idle.png'],
+  bite:[A+'pet-idle.png',A+'pet-bite.png',A+'pet-bite.png',A+'pet-idle.png'],
+  yawn:[A+'pet-idle.png',A+'pet-yawn.png',A+'pet-yawn.png',A+'pet-idle.png'],
+  cuddle:[A+'pet-idle.png',A+'pet-cuddle.png',A+'pet-cuddle.png',A+'pet-idle.png'],
+  hurt:[A+'pet-idle.png',A+'pet-hurt.png',A+'pet-idle.png'],
+  win:[A+'pet-win.png',A+'pet-idle.png',A+'pet-win.png']
+};
+const QUALITY={common:{n:'普通',c:'var(--q-common)'},rare:{n:'卓越',c:'var(--q-rare)'},epic:{n:'精品',c:'var(--q-epic)'},legend:{n:'神器',c:'var(--q-legend)'}};
+const EQUIPMENT=[
+  {id:'w1',name:'星光法杖',slot:'weapon',q:'rare',icon:'🪄',bon:{atk:12,crit:3}},
+  {id:'w2',name:'星辉利刃',slot:'weapon',q:'epic',icon:'⚔️',bon:{atk:20,crit:5}},
+  {id:'t1',name:'软云护甲',slot:'top',q:'common',icon:'🧥',bon:{hp:30,def:5}},
+  {id:'t2',name:'星芒战袍',slot:'top',q:'epic',icon:'🥼',bon:{hp:60,def:12}},
+  {id:'s1',name:'疾风之靴',slot:'shoes',q:'rare',icon:'👟',bon:{spd:8,def:3}},
+  {id:'s2',name:'踏月星靴',slot:'shoes',q:'legend',icon:'🥾',bon:{spd:15,def:6}}
+];
+const SLOT_NAME={weapon:'武器',top:'上衣',shoes:'鞋子'};
+const STAT_META=[['hp','❤️','生命'],['atk','⚔️','攻击'],['def','🛡️','防御'],['spd','💨','速度'],['crit','🎯','暴击'],['luk','🍀','幸运']];
+const MONSTERS={
+  slime:{name:'星尘史莱姆',img:A+'monster-slime.png',hp:70,atk:12,def:2},
+  shadow:{name:'暗影小恶魔',img:A+'monster-shadow.png',hp:110,atk:18,def:4},
+  rock:{name:'岩石傀儡',img:A+'monster-rock.png',hp:160,atk:22,def:8}
+};
+const STAGES=[
+  {id:'st1',name:'星辉草地',desc:'星光洒落的草原，星尘史莱姆在此游荡',monster:'slime',diff:'普通',food:[10,18],bg:A+'bg-grass.png'},
+  {id:'st2',name:'暗影森林',desc:'幽暗森林里潜伏着暗影小恶魔',monster:'shadow',diff:'勇士',food:[18,28],bg:A+'bg-grass.png'},
+  {id:'st3',name:'岩石山谷',desc:'岩石傀儡守护的山谷，危险重重',monster:'rock',diff:'王者',food:[28,40],bg:A+'bg-grass.png'}
+];
+const EXPEDITION={id:'exp',name:'星野远征',desc:'连续挑战三只怪物，通关奖励丰厚',waves:['slime','shadow','rock'],food:[60,100],bg:A+'bg-grass.png'};
+const KEY='mengchong_world_demo_v2';
+let S,busy=false;
+
+/* 状态 */
+function defaultState(){return{level:5,exp:120,mood:80,hunger:70,intimacy:60,food:128,owned:['w1','t1'],equipped:{weapon:null,top:null,shoes:null},wins:0,lastUpdate:Date.now()}}
+function load(){try{const r=localStorage.getItem(KEY);S=r?JSON.parse(r):defaultState()}catch(e){S=defaultState()}decay()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function decay(){const h=(Date.now()-(S.lastUpdate||Date.now()))/3600000;if(h>0){S.hunger=Math.max(0,Math.round(S.hunger-h*6));S.mood=Math.max(0,Math.round(S.mood-h*3));S.lastUpdate=Date.now();save()}}
+function baseStats(){const l=S.level;return{hp:100+l*12,atk:20+l*3,def:12+l*2,spd:15+l*2,crit:6+Math.floor(l/2),luk:10+l}}
+function totalStats(){const b=baseStats(),add={hp:0,atk:0,def:0,spd:0,crit:0,luk:0};
+  Object.values(S.equipped).forEach(id=>{if(!id)return;const e=EQUIPMENT.find(x=>x.id===id);if(e)for(const k in e.bon)add[k]+=e.bon[k]});
+  return{base:b,add,total:Object.fromEntries(Object.keys(b).map(k=>[k,b[k]+add[k]]))}}
+function $(id){return document.getElementById(id)}
+
+/* 渲染 */
+function renderAll(){renderPet();renderGear();renderAdvHome();renderMe()}
+function renderPet(){
+  $('petLv').textContent=S.level;setBar('mood',S.mood);setBar('hunger',S.hunger);setBar('int',S.intimacy);
+  const t=totalStats();
+  $('stats').innerHTML=STAT_META.map(([k,ic,n])=>`<div class="card stat"><div class="ic">${ic}</div><b>${t.total[k]}</b><small>${n}${t.add[k]?` <span class="plus">+${t.add[k]}</span>`:''}</small></div>`).join('');
+  $('badgeW').style.display=S.equipped.weapon?'block':'none';$('badgeT').style.display=S.equipped.top?'block':'none';$('badgeS').style.display=S.equipped.shoes?'block':'none';
+}
+function setBar(k,v){$(k+'V').textContent=v;$(k+'Bar').style.width=v+'%'}
+function renderGear(){
+  $('equipCount').textContent=Object.values(S.equipped).filter(Boolean).length;
+  $('gearSlots').innerHTML=Object.keys(SLOT_NAME).map(s=>{const id=S.equipped[s],e=id?EQUIPMENT.find(x=>x.id===id):null;
+    return `<div class="card slot ${e?'':'empty'}"><div class="e">${e?e.icon:'＋'}</div><b>${SLOT_NAME[s]}</b><small>${e?e.name:'未穿戴'}</small></div>`}).join('');
+  $('gearList').innerHTML=EQUIPMENT.map(e=>{const on=S.equipped[e.slot]===e.id,owned=S.owned.includes(e.id),q=QUALITY[e.q];
+    const bon=Object.entries(e.bon).map(([k,v])=>`${STAT_META.find(m=>m[0]===k)[2]}+${v}`).join(' · ');
+    return `<div class="card item"><div class="ic">${e.icon}</div><div class="info"><div class="nm">${e.name}<span class="q" style="color:${q.c}">${q.n}</span></div><div class="bon">${SLOT_NAME[e.slot]} · ${bon}</div></div><button class="${on?'on':'off'}" onclick="${owned?`toggleEquip('${e.id}')`:`toast('演示中暂未拥有')`}">${on?'卸下':(owned?'穿戴':'未拥有')}</button></div>`}).join('');
+}
+function renderAdvHome(){
+  $('stageList').innerHTML=STAGES.map(s=>`<div class="card stage-card" onclick="startBattle('stage','${s.id}')"><img class="thumb" src="${MONSTERS[s.monster].img}" alt=""><div class="info"><div class="nm">${s.name} <span class="pill ${s.diff==='普通'?'cyan':s.diff==='勇士'?'gold':'red'}" style="margin-left:4px">${s.diff}</span></div><div class="ds">${s.desc}</div></div><span class="go">挑战 ›</span></div>`).join('');
+  $('expList').innerHTML=`<div class="card stage-card" onclick="startBattle('exp','exp')"><img class="thumb" src="${A+'monster-shadow.png'}" alt=""><div class="info"><div class="nm">${EXPEDITION.name} <span class="pill pink" style="margin-left:4px">远征</span></div><div class="ds">${EXPEDITION.desc}</div></div><span class="go">出征 ›</span></div>`;
+}
+function renderMe(){$('foodV').textContent=S.food;$('meLv').textContent='Lv.'+S.level+' ›';$('meEquip').textContent=Object.values(S.equipped).filter(Boolean).length+' 件 ›';$('meWins').textContent=S.wins+' 次 ›'}
+
+/* 动作帧播放 */
+function playFrames(img,frames,interval,cls,onDone){
+  let i=0;img.className='sprite'+(cls?' '+cls:'');
+  const step=()=>{
+    if(i>=frames.length){img.className='sprite';if(onDone)onDone();return}
+    img.src=frames[i];i++;setTimeout(step,interval);
+  };step();
+}
+function playMotion(name){
+  if(busy)return;busy=true;
+  const map={yawn:['打哈欠…','哈欠～好困呀'],cuddle:['撒娇…','主人最好啦~'],bite:['扑咬！','看我的！'],win:['胜利！','我赢啦！']};
+  $('actHint').textContent=map[name][0];say(map[name][1]);
+  playFrames($('petSprite'),FRAMES[name],260,'act-'+name,()=>{busy=false;$('actHint').textContent='待机中';$('petSprite').src=A+'pet-idle.png'});
+}
+
+/* 互动 */
+function interact(type){
+  if(busy)return;
+  const sp=$('petSprite');
+  if(type==='feed'){
+    if(S.food<5){toast('口粮不足，去冒险获取吧');return}
+    S.food-=5;S.hunger=Math.min(100,S.hunger+18);S.mood=Math.min(100,S.mood+6);
+    busy=true;$('actHint').textContent='进食中…';say('好好吃！谢谢主人~');
+    playFrames(sp,[A+'pet-idle.png',A+'pet-cuddle.png',A+'pet-idle.png'],300,'act-cuddle',()=>{busy=false;$('actHint').textContent='待机中';sp.src=A+'pet-idle.png'});
+    toast('🍖 喂食成功 -5 口粮');
+  }else if(type==='pat'){
+    S.mood=Math.min(100,S.mood+10);S.intimacy=Math.min(100,S.intimacy+5);
+    playMotion('cuddle');toast('👋 亲密度 +5');
+  }else{
+    S.mood=Math.min(100,S.mood+4);S.intimacy=Math.min(100,S.intimacy+2);
+    playMotion('yawn');toast('💬 星宝回应了你');
+  }
+  gainExp(5);save();renderAll();
+}
+function say(t){const b=$('bubble');b.textContent=t;b.classList.add('show');clearTimeout(window._bt);window._bt=setTimeout(()=>b.classList.remove('show'),1800)}
+function gainExp(n){S.exp+=n;while(S.exp>=S.level*50){S.exp-=S.level*50;S.level++;toast('🎉 升级啦！Lv.'+S.level)}}
+function toggleEquip(id){const e=EQUIPMENT.find(x=>x.id===id);
+  if(S.equipped[e.slot]===id){S.equipped[e.slot]=null;toast('已卸下 '+e.name)}else{S.equipped[e.slot]=id;toast('已穿戴 '+e.name)}
+  save();renderAll();}
+
+/* 冒险切换 */
+let advMode='stage';
+function switchAdv(m){advMode=m;$('tabStage').classList.toggle('on',m==='stage');$('tabExp').classList.toggle('on',m==='exp');$('stageList').style.display=m==='stage'?'block':'none';$('expList').style.display=m==='exp'?'block':'none'}
+
+/* 战斗系统：即时回合，宠物下方、怪物上方 */
+let CB=null;
+function startBattle(type,id){
+  let waves,info;
+  if(type==='stage'){const s=STAGES.find(x=>x.id===id);waves=[s.monster];info={name:s.name,food:s.food,bg:s.bg,label:'关卡'}}
+  else{waves=EXPEDITION.waves.slice();info={name:EXPEDITION.name,food:EXPEDITION.food,bg:EXPEDITION.bg,label:'远征'}}
+  CB={type,info,waves,wave:0,mon:null,monHP:0,petHP:totalStats().total.hp,round:0,ended:false};
+  $('adventureHome').style.display='none';$('battleView').style.display='flex';
+  $('btnFlee').textContent='返回冒险';$('battle').style.backgroundImage=`url(${info.bg})`;
+  $('battleLog').innerHTML=`进入【${info.name}】<br>点击可提前返回。`;
+  nextWave();
+}
+function nextWave(){
+  if(CB.wave>=CB.waves.length){endBattle(true);return}
+  const m=MONSTERS[CB.waves[CB.wave]];
+  CB.mon=m;CB.monHP=m.hp;CB.round=0;CB.wave++;
+  $('monName').textContent=`${m.name}（第${CB.wave}/${CB.waves.length}波）`;
+  $('monSprite').src=m.img;$('monHpBar').style.width='100%';$('petHpBar').style.width=(CB.petHP/totalStats().total.hp*100)+'%';
+  log(`第 ${CB.wave} 波：${m.name} 出现！`);
+  setTimeout(roundStep,600);
+}
+function log(t){const el=$('battleLog');el.innerHTML+=`<br>${t}`;el.scrollTop=el.scrollHeight}
+function showDmg(target,val){const b=$('battle');const d=document.createElement('div');d.className='dmg';d.textContent='-'+val;
+  const el=$(target);const r=el.getBoundingClientRect(),br=b.getBoundingClientRect();
+  d.style.left=(r.left-br.left+r.width/2-12)+'px';d.style.top=(r.top-br.top+20)+'px';b.appendChild(d);setTimeout(()=>d.remove(),800)}
+function roundStep(){
+  if(CB.ended)return;
+  CB.round++;$('roundTag').textContent='回合 '+CB.round;
+  const st=totalStats().total;
+  const petDmg=Math.max(5,st.atk+Math.floor(Math.random()*11)-CB.mon.def);
+  log(`星宝使用【扑咬】，造成 ${petDmg} 伤害`);
+  showDmg('monSprite',petDmg);
+  playFrames($('petBattleSprite'),FRAMES.bite,220,'act-bite',()=>{
+    CB.monHP=Math.max(0,CB.monHP-petDmg);
+    $('monHpBar').style.width=(CB.monHP/CB.mon.hp*100)+'%';
+    if(CB.monHP<=0){log(`${CB.mon.name} 被击败！`);setTimeout(nextWave,700);return}
+    setTimeout(()=>{
+      const monDmg=Math.max(3,CB.mon.atk+Math.floor(Math.random()*7)-Math.floor(st.def/2));
+      log(`${CB.mon.name} 反击，造成 ${monDmg} 伤害`);showDmg('petBattleSprite',monDmg);
+      playFrames($('petBattleSprite'),FRAMES.hurt,260,'',()=>{
+        CB.petHP=Math.max(0,CB.petHP-monDmg);
+        $('petHpBar').style.width=(CB.petHP/st.hp*100)+'%';
+        if(CB.petHP<=0){endBattle(false);return}
+        setTimeout(roundStep,450);
+      });
+    },500);
+  });
+}
+function endBattle(win){
+  if(CB.ended)return;CB.ended=true;
+  if(win){
+    playFrames($('petBattleSprite'),FRAMES.win,280,'',()=>{});
+    S.wins++;
+    const range=CB.info.food;const food=range[0]+Math.floor(Math.random()*(range[1]-range[0]+1));
+    S.food+=food;gainExp(20);
+    const loot=[{e:'🍖',t:`口粮 × ${food}`}];
+    const pool=['w1','t1','s1','w2','t2'];
+    if(Math.random()<0.75){const id=pool[Math.floor(Math.random()*pool.length)];
+      if(!S.owned.includes(id)){S.owned.push(id);const e=EQUIPMENT.find(x=>x.id===id);loot.push({e:e.icon,t:`装备 · ${e.name}`})}
+      else{S.food+=5;loot.push({e:'🍖',t:'口粮 × 5（重复转化）'})}}
+    $('mTitle').textContent=CB.type==='exp'?'远征成功！':'战斗胜利！';$('mDesc').textContent=`通关【${CB.info.name}】`;
+    $('loot').innerHTML=loot.map(l=>`<div class="l">${l.e} ${l.t}</div>`).join('');
+    save();renderAll();setTimeout(()=>$('mask').classList.add('show'),900);
+  }else{
+    $('mTitle').textContent='战斗失败';$('mDesc').textContent='星宝体力不支，再来一次吧';
+    $('loot').innerHTML='<div class="l">💪 提升等级或穿戴装备后再战</div>';
+    $('mask').classList.add('show');
+  }
+}
+function fleeBattle(){CB&&(CB.ended=true);$('battleView').style.display='none';$('adventureHome').style.display='block';renderAll()}
+function closeModal(){$('mask').classList.remove('show');fleeBattle()}
+
+/* 导航/工具 */
+function switchTab(p){document.querySelectorAll('.page').forEach(el=>el.classList.toggle('active',el.id==='page-'+p));document.querySelectorAll('.tab').forEach(el=>el.classList.toggle('on',el.dataset.p===p))}
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>switchTab(t.dataset.p));
+function toast(t){const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(window._tt);window._tt=setTimeout(()=>el.classList.remove('show'),1500)}
+function resetData(){localStorage.removeItem(KEY);S=defaultState();save();renderAll();toast('已重置演示数据')}
+(function init(){const st=$('stars');for(let i=0;i<34;i++){const s=document.createElement('i');s.style.left=Math.random()*100+'%';s.style.top=Math.random()*100+'%';s.style.width=s.style.height=(1+Math.random()*2)+'px';s.style.animationDelay=(Math.random()*3)+'s';st.appendChild(s)}load();renderAll()})();
+</script>
+</body>
+</html>

@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>萌宠世界项目计划书</title>
+<style>
+:root{
+  --primary:#6c5ce7;--cyan:#3aa8ff;--pink:#ff6fc7;--gold:#e8a94e;
+  --ink:#2d3450;--muted:#7a849e;--line:#e7eaf3;--bg:#f6f7fb;--card:#fff;
+  --blue-soft:#eef4ff;--purple-soft:#f2efff;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.75;font-size:14px}
+.layout{display:flex;max-width:1400px;margin:0 auto}
+aside{width:250px;flex:none;position:sticky;top:0;height:100vh;overflow-y:auto;background:#fff;border-right:1px solid var(--line);padding:26px 0 40px}
+aside .brand{padding:0 22px 18px;border-bottom:1px solid var(--line);margin-bottom:14px}
+aside .brand h1{margin:0;font-size:17px;font-weight:900;letter-spacing:.5px}
+aside .brand p{margin:4px 0 0;font-size:11px;color:var(--muted)}
+aside nav a{display:block;padding:6px 22px;color:var(--muted);text-decoration:none;font-size:12px;font-weight:600;border-left:3px solid transparent;transition:.15s}
+aside nav a:hover{color:var(--primary);background:var(--purple-soft);border-left-color:var(--primary)}
+aside nav a.sub{padding-left:34px;font-size:11px;font-weight:500}
+aside nav .group{padding:12px 22px 3px;font-size:10px;color:#a8afc4;font-weight:800;letter-spacing:1px}
+main{flex:1;min-width:0;padding:0 44px 100px}
+.hero{padding:52px 0 34px;border-bottom:1px solid var(--line);margin-bottom:34px}
+.hero .tag{display:inline-block;background:var(--purple-soft);color:var(--primary);border-radius:999px;padding:5px 13px;font-size:11px;font-weight:800;letter-spacing:.5px;margin-bottom:14px}
+.hero h2{margin:0;font-size:34px;font-weight:900;letter-spacing:1px;background:linear-gradient(100deg,#6c5ce7,#3aa8ff 60%,#ff6fc7);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .lead{margin:12px 0 0;font-size:14px;color:var(--muted);max-width:780px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.meta span{background:#fff;border:1px solid var(--line);border-radius:9px;padding:6px 11px;font-size:11px;color:var(--muted);font-weight:600}
+.meta b{color:var(--ink)}
+section{margin-bottom:46px;scroll-margin-top:20px}
+section>h3{font-size:21px;font-weight:900;margin:0 0 6px;padding-bottom:10px;border-bottom:2px solid var(--line);position:relative}
+section>h3::after{content:"";position:absolute;left:0;bottom:-2px;width:46px;height:2px;background:linear-gradient(90deg,var(--primary),var(--cyan))}
+.sec-num{color:var(--primary);margin-right:8px;font-variant-numeric:tabular-nums}
+h4{font-size:15px;font-weight:800;margin:26px 0 10px}
+h5{font-size:13px;font-weight:800;margin:18px 0 8px;color:var(--primary)}
+p{margin:9px 0}
+ul,ol{margin:9px 0;padding-left:22px}
+li{margin:5px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 22px;margin:14px 0;box-shadow:0 2px 10px rgba(40,50,90,.03)}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:1000px){.g3,.g4{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:760px){aside{display:none}main{padding:0 20px 60px}.g2,.g3,.g4{grid-template-columns:1fr}}
+.mini{border:1px solid var(--line);border-radius:12px;padding:14px;background:#fff}
+.mini .ic{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:13px;margin-bottom:9px}
+.mini b{font-size:13px;display:block;margin-bottom:4px}
+.mini p{font-size:11.5px;color:var(--muted);margin:0;line-height:1.6}
+table{width:100%;border-collapse:collapse;margin:14px 0;background:#fff;border-radius:12px;overflow:hidden;border:1px solid var(--line);font-size:12.5px}
+th{background:var(--purple-soft);color:var(--primary);text-align:left;padding:11px 13px;font-weight:800;white-space:nowrap}
+td{padding:10px 13px;border-top:1px solid var(--line);vertical-align:top}
+tr:hover td{background:#fafbff}
+code{background:#f0f2f8;border-radius:5px;padding:1px 6px;font-family:"SF Mono",Menlo,Consolas,monospace;font-size:11.5px;color:#c0392b}
+pre{background:#1e2337;color:#dfe6ff;border-radius:12px;padding:16px 18px;overflow-x:auto;font-family:"SF Mono",Menlo,Consolas,monospace;font-size:11.5px;line-height:1.7;margin:14px 0}
+pre .k{color:#8fd0ff}pre .s{color:#ffcb8a}pre .c{color:#7a86a8;font-style:italic}
+.note{border-left:4px solid var(--cyan);background:var(--blue-soft);border-radius:0 10px 10px 0;padding:12px 16px;margin:14px 0;font-size:12.5px}
+.note.warn{border-left-color:var(--gold);background:#fff8ec}
+.note.danger{border-left-color:var(--pink);background:#fff0f8}
+.note b{display:block;margin-bottom:3px}
+.flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:14px 0}
+.flow .step{background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 13px;font-size:11.5px;font-weight:700}
+.flow .arrow{color:var(--primary);font-weight:900}
+.req{display:inline-block;font-size:10px;font-weight:800;border-radius:5px;padding:2px 7px;margin-left:6px;vertical-align:middle}
+.p0{background:#ffe9ec;color:#d63b5e}.p1{background:#fff3df;color:#c98a17}.p2{background:#e8f6ef;color:#2c9a6b}
+.thead{font-size:11px;font-weight:800;color:#fff;border-radius:999px;padding:3px 10px;display:inline-block;margin-bottom:6px}
+.timeline{position:relative;padding-left:26px;margin:18px 0}
+.timeline::before{content:"";position:absolute;left:7px;top:6px;bottom:6px;width:2px;background:var(--line)}
+.tl{position:relative;margin-bottom:20px}
+.tl::before{content:"";position:absolute;left:-23px;top:5px;width:12px;height:12px;border-radius:50%;background:var(--primary);border:3px solid #fff;box-shadow:0 0 0 2px var(--primary)}
+.tl b{font-size:13px}.tl .phase{color:var(--primary);font-size:11px;font-weight:800;margin-right:8px}
+.tl p{font-size:12px;color:var(--muted);margin:4px 0 0}
+.kpi{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.kpi div{flex:1;min-width:130px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px;text-align:center}
+.kpi b{display:block;font-size:21px;font-weight:900;color:var(--primary)}
+.kpi span{font-size:11px;color:var(--muted)}
+.qchip{display:inline-block;border-radius:6px;padding:3px 9px;font-size:11px;font-weight:800;margin:2px 4px 2px 0;color:#fff}
+footer{border-top:1px solid var(--line);padding-top:20px;color:var(--muted);font-size:11.5px}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside>
+  <div class="brand"><h1>萌宠世界</h1><p>项目计划书 · v1.2</p></div>
+  <nav>
+    <div class="group">产品</div>
+    <a href="#s1">1. 项目概述</a>
+    <a href="#s2">2. 用户与场景</a>
+    <a href="#s3">3. 功能总览与渲染策略</a>
+    <div class="group">核心玩法</div>
+    <a href="#s4">4. 能力数值体系</a>
+    <a href="#s5">5. 装备系统</a>
+    <a href="#s5" class="sub">5.1 部位与品质</a>
+    <a href="#s5" class="sub">5.2 套装</a>
+    <a href="#s6">6. 装扮系统</a>
+    <a href="#s6" class="sub">6.1 部位与定位</a>
+    <a href="#s6" class="sub">6.2 主题套装</a>
+    <a href="#s7">7. 副本冒险</a>
+    <a href="#s8">8. PVP 与社交竞技</a>
+    <a href="#s9">9. 其他功能</a>
+    <div class="group">资产与技术</div>
+    <a href="#s10">10. 3D 模型资产规范</a>
+    <a href="#s11">11. 模型存储与分发</a>
+    <a href="#s12">12. 技术选型</a>
+    <a href="#s13">13. 数据模型</a>
+    <a href="#s14">14. 接口设计概要</a>
+    <div class="group">工程</div>
+    <a href="#s15">15. 非功能需求</a>
+    <a href="#s16">16. 开发里程碑</a>
+    <a href="#s17">17. 风险与待定项</a>
+    <a href="#s18">18. 版本规划</a>
+  </nav>
+</aside>
+
+<main>
+  <div class="hero">
+    <span class="tag">PROJECT PLAN · v1.2 · 完整方案</span>
+    <h2>萌宠世界项目计划书</h2>
+    <p class="lead">一款以 3D 虚拟宠物为核心的社交娱乐应用。宠物拥有能力数值、九部位装备与六部位装扮体系：装备驱动战力成长，装扮驱动个性表达；用户通过自动副本冒险获取口粮与装备，并在好友互访、对决、擂台赛与百城联赛中竞技。仅"我的宠物"采用 3D 展示，其余环节使用 2D / 2.5D 以降低开发难度。覆盖 Android、iOS、HarmonyOS 三端，鸿蒙优先。本方案覆盖全部设想系统，1.0 版本范围将在后续单独讨论。</p>
+    <div class="meta">
+      <span>版本 <b>v1.2</b></span>
+      <span>状态 <b>完整方案 · 待分期</b></span>
+      <span>日期 <b>2026-12-16</b></span>
+      <span>平台 <b>Android / iOS / HarmonyOS</b></span>
+      <span>渲染 <b>我的宠物 3D · 其余 2D/2.5D</b></span>
+      <span>新增 <b>六部位装扮系统</b></span>
+    </div>
+  </div>
+
+  <!-- 1 -->
+  <section id="s1">
+    <h3><span class="sec-num">01</span>项目概述</h3>
+    <h4>1.1 项目背景</h4>
+    <p>电子宠物类产品长期停留在 2D 图片或简单动画形态，缺乏真实的立体感与生命力。本项目将"可旋转、会动作的 3D 宠物"作为核心展示差异点，并引入装备养成、个性装扮、自动副本、PVP 竞技等玩法，形成"展示有质感、成长有深度、表达有个性、社交有黏性"的复合体验。</p>
+    <h4>1.2 产品定位</h4>
+    <div class="grid g4">
+      <div class="mini"><div class="ic" style="background:var(--primary)">3D</div><b>立体宠物</b><p>仅"我的宠物"页使用 3D，支持 360° 旋转与部件动作，其余界面用 2D/2.5D 控制开发成本。</p></div>
+      <div class="mini"><div class="ic" style="background:var(--cyan)">养</div><b>数值与装备</b><p>能力数值 + 九部位装备提升属性并附加技能特性，品质与套装驱动长期追求。</p></div>
+      <div class="mini"><div class="ic" style="background:var(--pink)">扮</div><b>个性装扮</b><p>六部位装扮纯外观表达，不影响战力，主题套装与稀有外观承载个性化与变现。</p></div>
+      <div class="mini"><div class="ic" style="background:var(--gold)">竞</div><b>轻量竞技</b><p>自动副本产出资源，好友对决、擂台赛、百城联赛构成多层次 PVP 社交。</p></div>
+    </div>
+    <h4>1.3 核心目标</h4>
+    <ul>
+      <li>建立可复用的 3D 宠物资产管线：AI 生成 → Blender 精修 → 压缩 → 多端加载。</li>
+      <li>设计一套可扩展的能力数值、装备与装扮体系，为后续数值平衡与外观变现留出空间。</li>
+      <li>以自动战斗降低操作门槛，以装扮表达与 PVP 社交维持长期活跃。</li>
+      <li>验证"鸿蒙优先 + 三端复用"的技术路线，形成可落地工程。</li>
+    </ul>
+    <div class="note"><b>范围界定</b>本文档为<b>项目计划书 v1.2</b>，覆盖所有设想系统。装备/装扮具体数值、技能特效、套装详情、联赛规则标注为"后续补充"；<b>1.0 版本范围不在本文档锁定，见第 18 章版本规划</b>。</div>
+  </section>
+
+  <!-- 2 -->
+  <section id="s2">
+    <h3><span class="sec-num">02</span>用户与场景</h3>
+    <h4>2.1 目标用户</h4>
+    <table>
+      <tr><th>用户类型</th><th>特征</th><th>核心诉求</th></tr>
+      <tr><td>养成玩家</td><td>喜欢数值成长与收集</td><td>装备品质、套装收集、属性提升</td></tr>
+      <tr><td>外观玩家</td><td>重视个性表达与审美</td><td>装扮搭配、稀有外观、主题套装</td></tr>
+      <tr><td>休闲玩家</td><td>时间碎片化，不愿高频操作</td><td>自动副本、离线收益、低门槛参与</td></tr>
+      <tr><td>竞技玩家</td><td>追求排名与对抗</td><td>对决、擂台赛、百城联赛</td></tr>
+      <tr><td>社交用户</td><td>被好友宠物吸引</td><td>互访、点赞、组队冒险</td></tr>
+    </table>
+    <h4>2.2 关键使用场景</h4>
+    <ol>
+      <li><b>日常陪伴</b>：打开"我的宠物"，360° 查看 3D 宠物，抚摸、喂食、说话。</li>
+      <li><b>装备搭配</b>：穿戴九部位装备，对比属性变化，凑齐套装触发加成。</li>
+      <li><b>装扮搭配</b>：为宠物搭配帽子、眼镜、披风等装扮，切换主题风格并分享。</li>
+      <li><b>自动冒险</b>：选择副本与难度，宠物自动完成战斗，领取口粮与装备掉落。</li>
+      <li><b>好友互动</b>：互访好友宠物、发起对决、组队挑战副本。</li>
+      <li><b>竞技排名</b>：参与宠物擂台赛与百城联赛，争夺名次与奖励。</li>
+    </ol>
+  </section>
+
+  <!-- 3 -->
+  <section id="s3">
+    <h3><span class="sec-num">03</span>功能总览与渲染策略</h3>
+    <h4>3.1 功能模块总览</h4>
+    <div class="grid g4">
+      <div class="mini"><div class="ic" style="background:var(--primary)">养</div><b>宠物养成</b><p>能力数值、互动、等级</p></div>
+      <div class="mini"><div class="ic" style="background:var(--cyan)">装</div><b>装备系统</b><p>九部位、七品质、套装</p></div>
+      <div class="mini"><div class="ic" style="background:var(--pink)">扮</div><b>装扮系统</b><p>六部位、纯外观、主题套装</p></div>
+      <div class="mini"><div class="ic" style="background:var(--gold)">险</div><b>副本冒险</b><p>自动战斗、四难度、组队</p></div>
+      <div class="mini"><div class="ic" style="background:var(--primary)">斗</div><b>PVP 竞技</b><p>互访、对决、擂台、联赛</p></div>
+    </div>
+    <h4>3.2 渲染策略（重要取舍） <span class="req p0">P0</span></h4>
+    <div class="note"><b>决策</b>为降低开发难度，<b>仅"我的宠物"展示页使用 3D 模型</b>，其余所有环节（装备/装扮图标、副本战斗、PVP 对战、广场列表、联赛画面）均采用 2D 或 2.5D 表现。装扮效果在"我的宠物"3D 页实时呈现。</div>
+    <table>
+      <tr><th>场景</th><th>渲染方式</th><th>说明</th></tr>
+      <tr><td>我的宠物</td><td><b>3D</b></td><td>GLB 模型、360° 旋转、部件动作、装备与装扮实时穿戴展示</td></tr>
+      <tr><td>装备 / 装扮 / 背包</td><td>2D</td><td>图标 + 立绘、属性/外观列表、搭配预览</td></tr>
+      <tr><td>副本冒险</td><td>2.5D</td><td>横版或斜视角战斗，序列帧 / 简单骨骼动画</td></tr>
+      <tr><td>好友广场 / 列表</td><td>2D</td><td>缩略图 + 静态立绘（含装扮外观快照）</td></tr>
+      <tr><td>对决 / 擂台 / 联赛</td><td>2.5D</td><td>对战动画 + 数值结算，无需完整 3D 场景</td></tr>
+    </table>
+    <p>该策略把 3D 的工作量和性能压力集中在单一页面，其他系统可复用成熟的 2D 管线，显著降低三端适配与美术成本。</p>
+  </section>
+
+  <!-- 4 -->
+  <section id="s4">
+    <h3><span class="sec-num">04</span>能力数值体系 <span class="req p0">P0</span></h3>
+    <h4>4.1 设计原则</h4>
+    <ul>
+      <li>宠物拥有自身能力数值，作为装备加成、副本战斗与 PVP 判定的统一基础。</li>
+      <li><b>装扮不参与数值计算</b>，能力仅由基础值与装备/套装决定，保证"氪外观不影响公平"。</li>
+      <li>数值体系需可扩展，具体公式与平衡参数后续补充。</li>
+    </ul>
+    <h4>4.2 基础属性（建议）</h4>
+    <table>
+      <tr><th>属性</th><th>说明</th><th>影响</th></tr>
+      <tr><td>生命值 HP</td><td>宠物生存能力</td><td>副本 / PVP 中可承受伤害</td></tr>
+      <tr><td>攻击力 ATK</td><td>造成伤害的基础</td><td>战斗输出</td></tr>
+      <tr><td>防御力 DEF</td><td>减免伤害</td><td>生存能力</td></tr>
+      <tr><td>速度 SPD</td><td>行动先后 / 躲避</td><td>战斗节奏</td></tr>
+      <tr><td>暴击 CRIT</td><td>暴击概率与倍率</td><td>输出爆发</td></tr>
+      <tr><td>幸运 LUK</td><td>掉落与随机事件</td><td>副本收益</td></tr>
+    </table>
+    <h4>4.3 数值来源</h4>
+    <ul>
+      <li><b>基础值</b>：由宠物种类与等级决定。</li>
+      <li><b>装备加成</b>：各部位装备提供属性加成与技能特性。</li>
+      <li><b>套装加成</b>：史诗及以上套装激活额外加成。</li>
+      <li>最终属性 = 基础值 + 装备加成 + 套装加成 + 其他临时增益（<b>装扮不计入</b>）。</li>
+    </ul>
+    <div class="note warn"><b>后续补充</b>各属性初始范围、成长曲线、战斗公式、技能特性具体效果将在 v1.3 数值文档中定义。</div>
+  </section>
+
+  <!-- 5 -->
+  <section id="s5">
+    <h3><span class="sec-num">05</span>装备系统 <span class="req p0">P0</span></h3>
+    <h4>5.1 装备部位（9 个）</h4>
+    <table>
+      <tr><th>部位</th><th>主要加成方向（示例）</th><th>备注</th></tr>
+      <tr><td>武器</td><td>攻击力、暴击</td><td>主要输出来源</td></tr>
+      <tr><td>上衣</td><td>生命值、防御力</td><td>生存向</td></tr>
+      <tr><td>下装</td><td>防御力、速度</td><td>生存 / 机动</td></tr>
+      <tr><td>肩饰</td><td>防御力、生命值</td><td>防护向</td></tr>
+      <tr><td>腰饰</td><td>生命值、幸运</td><td>辅助向</td></tr>
+      <tr><td>鞋子</td><td>速度、闪避</td><td>机动向</td></tr>
+      <tr><td>耳环</td><td>暴击、幸运</td><td>特殊属性</td></tr>
+      <tr><td>吊坠</td><td>攻击力、生命值</td><td>综合属性</td></tr>
+      <tr><td>斑纹</td><td>外观 + 属性加成</td><td>兼具外观定制</td></tr>
+    </table>
+    <p>每件装备提供两类收益：<b>能力数值加成</b>与<b>附加技能特性</b>。具体加成数值与技能特效后续补充。注：斑纹虽带外观，但归属装备体系并含属性加成；可拆卸的外挂配饰见第 6 章装扮系统。</p>
+
+    <h4>5.2 装备品质（7 档，无等级）</h4>
+    <p>装备<b>没有等级</b>，仅有品质。品质从低到高如下：</p>
+    <div>
+      <span class="qchip" style="background:#b8b8c0">白色 · 普通</span>
+      <span class="qchip" style="background:#4a90e2">蓝色 · 卓越</span>
+      <span class="qchip" style="background:#9b6bd6">紫色 · 精品</span>
+      <span class="qchip" style="background:#ff6fc7">粉色 · 神器</span>
+      <span class="qchip" style="background:#e8a94e">黄色 · 史诗</span>
+      <span class="qchip" style="background:#e04545">红色 · 传说</span>
+      <span class="qchip" style="background:linear-gradient(90deg,#ff5f6d,#ffc371,#4ecdc4,#a06bff)">彩色 · 创世</span>
+    </div>
+    <table>
+      <tr><th>品质</th><th>颜色</th><th>套装</th></tr>
+      <tr><td>普通</td><td>白色</td><td>无</td></tr>
+      <tr><td>卓越</td><td>蓝色</td><td>无</td></tr>
+      <tr><td>精品</td><td>紫色</td><td>无</td></tr>
+      <tr><td>神器</td><td>粉色</td><td>无</td></tr>
+      <tr><td>史诗</td><td>黄色</td><td><b>有套装品质</b></td></tr>
+      <tr><td>传说</td><td>红色</td><td><b>有套装品质</b></td></tr>
+      <tr><td>创世</td><td>彩色</td><td><b>有套装品质</b></td></tr>
+    </table>
+
+    <h4>5.3 套装 <span class="req p1">P1</span></h4>
+    <ul>
+      <li>史诗及以上品质（史诗 / 传说 / 创世）开始具备套装属性。</li>
+      <li>集齐同一套装的指定部件数量，激活阶梯式套装加成与专属效果。</li>
+      <li>具体套装信息、件数要求与加成效果后续补充。</li>
+    </ul>
+
+    <h4>5.4 装备与 3D 展示</h4>
+    <ul>
+      <li>装备穿戴后，在"我的宠物" 3D 页面实时呈现（武器、衣服、斑纹等）。</li>
+      <li>实现方式采用"基础模型 + 独立配饰对象"，按命名规则显示/隐藏，配饰绑定骨骼挂点跟随动作。</li>
+      <li>其他页面的装备仅以 2D 图标 / 立绘展示。</li>
+    </ul>
+  </section>
+
+  <!-- 6 -->
+  <section id="s6">
+    <h3><span class="sec-num">06</span>装扮系统 <span class="req p1">P1</span></h3>
+    <div class="note"><b>定位</b>装扮系统用于<b>个性表达与外观变现</b>，与装备系统的战力成长并行。<b>装扮不提供任何能力数值，不影响副本与 PVP 结算</b>，确保公平性；其价值在于视觉、稀有度与社交展示。</div>
+
+    <h4>6.1 装扮部位（6 个）</h4>
+    <table>
+      <tr><th>部位</th><th>说明</th><th>3D 挂点（建议）</th></tr>
+      <tr><td>帽子</td><td>头顶部装饰，含发饰、冠冕等</td><td><code>Head</code></td></tr>
+      <tr><td>眼镜</td><td>眼部装饰，含墨镜、护目镜等</td><td><code>Head</code></td></tr>
+      <tr><td>披风</td><td>背部披挂，含斗篷、小翅膀等</td><td><code>Back</code></td></tr>
+      <tr><td>项圈</td><td>颈部装饰，含围巾、领结、铃铛等</td><td><code>Neck</code></td></tr>
+      <tr><td>尾饰</td><td>尾巴装饰，含缎带、挂件等</td><td><code>Tail</code></td></tr>
+      <tr><td>光环</td><td>周身特效，含光轮、粒子、氛围等</td><td><code>Root</code>（悬浮特效）</td></tr>
+    </table>
+    <p>6 个部位与装备的 9 个部位互不重叠：装备覆盖身体与战力，装扮覆盖配饰与特效。两者在同一"我的宠物"3D 页叠加展示。</p>
+
+    <h4>6.2 稀有度与获取</h4>
+    <ul>
+      <li>装扮设外观稀有度（如 普通 / 稀有 / 精品 / 史诗 / 传说 / 限定），仅代表收藏与视觉价值，不影响战力。</li>
+      <li>获取途径：商城购买、限时活动、成就解锁、副本掉落、好友赠送。</li>
+      <li>稀有装扮可带专属进场特效、粒子光环或特殊动作，强化社交展示。</li>
+    </ul>
+
+    <h4>6.3 主题套装 <span class="req p2">P2</span></h4>
+    <ul>
+      <li>多件装扮可组成<b>主题套装</b>（如"夏日海滩""星际漫游""国风雅集"），集齐后触发<b>整体视觉特效</b>（换色、粒子、专属待机动作）。</li>
+      <li>与装备套装的区别：装扮套装只改变外观与表现，<b>不提供任何数值加成</b>。</li>
+      <li>具体主题、件数要求与视觉效果后续补充。</li>
+    </ul>
+
+    <h4>6.4 与 3D / 2D 展示的关系</h4>
+    <ul>
+      <li>"我的宠物" 3D 页：装扮作为独立配饰对象挂载到对应骨骼挂点，支持实时切换与组合预览。</li>
+      <li>其他页面（背包、商城、好友列表、PVP）：装扮以 2D 图标 / 立绘展示，遵循整体 2D/2.5D 策略。</li>
+      <li>资产复用：同一装扮的 3D 模型与 2D 图标共用一套设计规范与配色。</li>
+    </ul>
+    <div class="note warn"><b>边界提醒</b>装备里的"斑纹"与装扮都涉及外观，需在 UI 上分设入口：装备页强调属性，装扮页强调搭配；避免玩家混淆"哪件加战力、哪件只是好看"。</div>
+  </section>
+
+  <!-- 7 -->
+  <section id="s7">
+    <h3><span class="sec-num">07</span>副本冒险 <span class="req p1">P1</span></h3>
+    <h4>7.1 核心机制</h4>
+    <ul>
+      <li>用户选择副本并发起冒险，<b>战斗自动完成，无需用户操作</b>。</li>
+      <li>冒险结束后根据副本与难度结算奖励：宠物口粮、装备等（装扮通过独立渠道获取，见 6.2）。</li>
+      <li>支持<b>组队冒险</b>，邀请好友共同挑战，可能提升收益或解锁特殊副本。</li>
+    </ul>
+    <h4>7.2 难度与掉落</h4>
+    <table>
+      <tr><th>难度</th><th>掉落数量</th><th>装备品质倾向</th></tr>
+      <tr><td>普通</td><td>基础口粮 + 少量装备</td><td>普通 / 卓越为主</td></tr>
+      <tr><td>勇士</td><td>较多口粮 + 更多装备</td><td>卓越 / 精品为主</td></tr>
+      <tr><td>王者</td><td>大量口粮 + 高品质装备</td><td>精品 / 神器为主</td></tr>
+      <tr><td>地狱</td><td>最多口粮 + 顶级装备</td><td>神器及以上，有几率史诗 / 传说</td></tr>
+    </table>
+    <p>每种难度对应掉落<b>不同数量</b>的宠物口粮与装备。具体掉落表、概率与副本列表后续补充。</p>
+    <h4>7.3 战斗表现</h4>
+    <ul>
+      <li>采用 2.5D 表现（横版 / 斜视角），序列帧或简单骨骼动画。</li>
+      <li>战斗过程可跳过或直接结算，以适配碎片化时间。</li>
+    </ul>
+    <div class="note"><b>设计意图</b>自动战斗降低操作负担，把玩家决策前移到"副本选择、难度选择、队伍配置、装备搭配"，符合放置类玩法逻辑。</div>
+  </section>
+
+  <!-- 8 -->
+  <section id="s8">
+    <h3><span class="sec-num">08</span>PVP 与社交竞技 <span class="req p1">P1</span></h3>
+    <p>以宠物为媒介构建多层次社交竞技体系，丰富趣味性。所有 PVP 环节均采用 2D / 2.5D 表现，装扮作为可视化的个性展示（不影响胜负）。</p>
+    <div class="grid g2">
+      <div class="mini"><div class="ic" style="background:var(--cyan)">访</div><b>好友互访</b><p>访问好友的宠物空间，查看装扮、互动留言、赠送礼物，产生亲密度。</p></div>
+      <div class="mini"><div class="ic" style="background:var(--primary)">对</div><b>对决</b><p>好友之间发起一对一宠物对战，基于能力数值自动结算，可下注口粮。</p></div>
+      <div class="mini"><div class="ic" style="background:var(--gold)">擂</div><b>宠物擂台赛</b><p>挑战擂台守擂者，连胜积累积分与排名，定时结算奖励。</p></div>
+      <div class="mini"><div class="ic" style="background:var(--pink)">联</div><b>宠物百城联赛</b><p>以城市为单位的大型赛事，玩家代表城市参赛，争夺城市排名与荣誉。</p></div>
+    </div>
+    <h4>8.1 玩法层级</h4>
+    <ul>
+      <li><b>轻度</b>：好友互访、点赞、留言 —— 日常社交。</li>
+      <li><b>中度</b>：好友对决、组队副本 —— 熟人互动。</li>
+      <li><b>重度</b>：擂台赛、百城联赛 —— 排名与荣誉驱动的长期目标。</li>
+    </ul>
+    <h4>8.2 战斗规则</h4>
+    <ul>
+      <li>所有 PVP 基于宠物最终能力数值自动结算，用户不直接操作；装扮不参与数值。</li>
+      <li>结果受属性、装备、套装、技能特性影响。</li>
+      <li>具体匹配规则、积分算法、赛季周期、奖励方案后续补充。</li>
+    </ul>
+    <div class="note warn"><b>后续补充</b>百城联赛的城市划分、报名机制、赛程安排，以及擂台赛的守擂 / 攻擂规则需在 v1.3 中细化。</div>
+  </section>
+
+  <!-- 9 -->
+  <section id="s9">
+    <h3><span class="sec-num">09</span>其他功能 <span class="req p2">P2</span></h3>
+    <h4>9.1 宠物养成互动</h4>
+    <ul>
+      <li>心情值、饱食度、亲密度、等级、连续互动天数等属性。</li>
+      <li>拍一拍、喂食、说话等互动，驱动属性变化与宠物动作表情。</li>
+    </ul>
+    <h4>9.2 跨设备流转（鸿蒙）</h4>
+    <ul>
+      <li>基于鸿蒙分布式能力，在手机、平板、智慧屏间流转宠物状态与装扮。</li>
+    </ul>
+    <h4>9.3 AI 生成宠物</h4>
+    <ul>
+      <li>文字描述 + 风格选择生成专属 3D 宠物，经压缩与审核后加入资产。</li>
+    </ul>
+  </section>
+
+  <!-- 10 -->
+  <section id="s10">
+    <h3><span class="sec-num">10</span>3D 模型资产规范</h3>
+    <p>3D 资产用于"我的宠物"页（基础宠物、装备配饰、装扮配饰），其余场景使用 2D / 2.5D 素材。</p>
+    <h4>10.1 生产管线</h4>
+    <div class="flow">
+      <span class="step">概念图 / 文生描述</span><span class="arrow">→</span>
+      <span class="step">混元 3D 生成</span><span class="arrow">→</span>
+      <span class="step">Blender 精修</span><span class="arrow">→</span>
+      <span class="step">骨骼绑定 / 配饰拆分</span><span class="arrow">→</span>
+      <span class="step">gltf-transform 压缩</span><span class="arrow">→</span>
+      <span class="step">上传对象存储</span>
+    </div>
+    <h4>10.2 技术规范</h4>
+    <table>
+      <tr><th>项目</th><th>规范</th></tr>
+      <tr><td>格式</td><td>GLB（二进制 glTF 2.0）</td></tr>
+      <tr><td>面数</td><td>精模 ≤ 5 万三角面</td></tr>
+      <tr><td>纹理</td><td>单张 ≤ 1024×1024，优先 WebP/KTX2</td></tr>
+      <tr><td>单文件体积</td><td>≤ 4 MB</td></tr>
+      <tr><td>坐标原点</td><td>脚底中心，Y 轴向上，统一朝向 -Z 为正面</td></tr>
+      <tr><td>命名</td><td>身体 <code>Body</code>、头 <code>Head</code>、尾 <code>Tail</code>；装备 <code>Gear_*</code>；装扮 <code>Hat_*</code>/<code>Glasses_*</code>/<code>Cape_*</code>/<code>Collar_*</code>/<code>TailDeco_*</code>/<code>Aura_*</code></td></tr>
+      <tr><td>骨骼</td><td><code>Root</code> / <code>Body</code> / <code>Head</code> / <code>Tail</code> / <code>Back</code> / <code>Neck</code> / <code>Leg_*</code></td></tr>
+    </table>
+    <pre><span class="c"># 减面 → 纹理缩放 → 清理冗余</span>
+gltf-transform simplify in.glb s.glb --ratio 0.08
+gltf-transform resize s.glb r.glb --width 1024 --height 1024
+gltf-transform prune r.glb final.glb</pre>
+    <h4>10.3 2D / 2.5D 素材</h4>
+    <ul>
+      <li>装备图标、装扮图标、宠物立绘：统一风格 2D 图。</li>
+      <li>副本战斗、PVP：序列帧动画或简单骨骼动画（2.5D）。</li>
+      <li>2D 素材与 3D 宠物在配色、造型语言上保持一致。</li>
+    </ul>
+  </section>
+
+  <!-- 11 -->
+  <section id="s11">
+    <h3><span class="sec-num">11</span>模型存储与分发</h3>
+    <h4>11.1 分层策略</h4>
+    <table>
+      <tr><th>资源类型</th><th>存储位置</th><th>加载时机</th></tr>
+      <tr><td>通用基础模型、默认宠物</td><td>打包进 App</td><td>启动即用，离线可用</td></tr>
+      <tr><td>用户自己的宠物模型</td><td>首次下载到 App 沙盒</td><td>之后读本地，hash 变更时更新</td></tr>
+      <tr><td>他人宠物模型</td><td>对象存储 + CDN</td><td>仅在需要 3D 查看时下载</td></tr>
+      <tr><td>装扮 / 装备配饰模型</td><td>对象存储 + CDN</td><td>穿戴时按需下载，可缓存</td></tr>
+      <tr><td>2D / 2.5D 素材、图标</td><td>对象存储 + CDN</td><td>按页面加载，可缓存</td></tr>
+    </table>
+    <h4>11.2 服务端存储</h4>
+    <ul>
+      <li><b>对象存储</b>（COS/OSS/S3）：GLB、图片、序列帧等二进制文件。</li>
+      <li><b>关系型数据库</b>：仅存元数据（URL、版本、hash、归属、配置）。</li>
+      <li><b>CDN</b>：静态资源就近分发。</li>
+    </ul>
+    <h4>11.3 客户端缓存</h4>
+    <ul>
+      <li>3D 模型缓存上限建议 200 MB，LRU 淘汰；装扮配饰按热度缓存。</li>
+      <li>2D 素材使用常规图片缓存策略。</li>
+      <li>鸿蒙端使用 ArkGraphics 3D 沙盒异步加载，支持 MeshOpt 压缩。</li>
+    </ul>
+  </section>
+
+  <!-- 12 -->
+  <section id="s12">
+    <h3><span class="sec-num">12</span>技术选型</h3>
+    <div class="note"><b>结论</b>优先 ArkTS + ArkUI-X；Flutter 作为团队已有存量时的备选。</div>
+    <table>
+      <tr><th>方案</th><th>鸿蒙</th><th>Android / iOS</th><th>评价</th></tr>
+      <tr><td><b>ArkTS + ArkUI-X</b></td><td>原生 ArkTS，系统能力完整</td><td>一套代码复用约 90%</td><td>官方支持，生产可用，推荐</td></tr>
+      <tr><td>Flutter-OH</td><td>社区移植，滞后上游约 4 个月</td><td>Flutter 原生支持</td><td>插件需补丁，3D 需自行桥接</td></tr>
+      <tr><td>React Native OH</td><td>华为与 Software Mansion 合作</td><td>RN 生态</td><td>适合已有 RN 存量团队</td></tr>
+    </table>
+    <h4>12.1 渲染实现</h4>
+    <ul>
+      <li><b>鸿蒙 3D</b>：ArkGraphics 3D（API 12+），<code>Component3D</code> 自动场景模式加载 GLB；自定义场景模式控制骨骼动作与装扮挂点。</li>
+      <li><b>2D / 2.5D</b>：各端常规 UI 与动画管线，副本 / PVP 可用序列帧或轻量骨骼动画。</li>
+      <li><b>关键限制</b>：<code>Component3D</code> 无法跨端，仅"我的宠物"页需 3D，其余端侧实现压力大幅降低。</li>
+    </ul>
+  </section>
+
+  <!-- 13 -->
+  <section id="s13">
+    <h3><span class="sec-num">13</span>数据模型</h3>
+    <h4>13.1 宠物与能力</h4>
+    <pre><span class="k">user_pet</span>(id, user_id, model_id, name, level, exp,
+  mood, hunger, intimacy, streak_days, last_interact_at)
+<span class="k">pet_attribute</span>(pet_id, hp, atk, def, spd, crit, luk)</pre>
+    <h4>13.2 装备与套装</h4>
+    <pre><span class="k">equipment</span>(id, name, slot, quality,        <span class="c">// 9部位 / 7品质</span>
+  attr_bonus, skill_trait, set_id, icon_url)
+<span class="k">pet_equipment</span>(pet_id, equipment_id, slot)
+<span class="k">equipment_set</span>(id, name, quality, requirement, bonus, desc)</pre>
+    <h4>13.3 装扮（外观，不参与数值）</h4>
+    <pre><span class="k">outfit_item</span>(id, name, slot, rarity, model_key,  <span class="c">// 6部位</span>
+  icon_url, effect, theme_set_id, unlock_type)
+<span class="k">pet_outfit</span>(pet_id, outfit_item_id, slot)
+<span class="k">outfit_set</span>(id, name, visual_effect, desc)      <span class="c">// 仅视觉</span></pre>
+    <h4>13.4 副本</h4>
+    <pre><span class="k">dungeon</span>(id, name, difficulty,        <span class="c">// 普通/勇士/王者/地狱</span>
+  drop_food, drop_equipment, team_size)
+<span class="k">dungeon_run</span>(id, user_id, dungeon_id, result, rewards, created_at)</pre>
+    <h4>13.5 PVP</h4>
+    <pre><span class="k">pvp_match</span>(id, type, player_a, player_b, result, rewards)
+<span class="c">// type: duel / arena / league</span>
+<span class="k">arena_rank</span>(user_id, score, rank)
+<span class="k">league_rank</span>(user_id, city, score, rank)</pre>
+    <h4>13.6 模型资源</h4>
+    <pre><span class="k">pet_model</span>(id, owner_id, model_url, thumbnail_url,
+  version, file_hash, file_size, created_at, updated_at)</pre>
+    <div class="note"><b>设计原则</b>数据库只存元数据与关系；所有二进制文件走对象存储。装扮表无属性字段，从数据结构上保证外观不影响战力。装备加成、技能特性、套装效果字段预留，具体内容后续填充。</div>
+  </section>
+
+  <!-- 14 -->
+  <section id="s14">
+    <h3><span class="sec-num">14</span>接口设计概要</h3>
+    <table>
+      <tr><th>接口</th><th>方法</th><th>说明</th></tr>
+      <tr><td><code>/api/pet/mine</code></td><td>GET</td><td>我的宠物状态、能力与模型元数据</td></tr>
+      <tr><td><code>/api/pet/interact</code></td><td>POST</td><td>互动上报，返回属性变化</td></tr>
+      <tr><td><code>/api/equipment/list</code></td><td>GET</td><td>装备列表（按部位 / 品质筛选）</td></tr>
+      <tr><td><code>/api/equipment/equip</code></td><td>PUT</td><td>穿戴 / 卸下装备，返回属性变化</td></tr>
+      <tr><td><code>/api/outfit/list</code></td><td>GET</td><td>装扮列表（按部位 / 稀有度 / 主题筛选）</td></tr>
+      <tr><td><code>/api/outfit/equip</code></td><td>PUT</td><td>穿戴 / 卸下装扮，返回外观配置</td></tr>
+      <tr><td><code>/api/dungeon/list</code></td><td>GET</td><td>副本与难度列表</td></tr>
+      <tr><td><code>/api/dungeon/start</code></td><td>POST</td><td>发起冒险（自动结算），返回奖励</td></tr>
+      <tr><td><code>/api/pvp/duel</code></td><td>POST</td><td>发起好友对决</td></tr>
+      <tr><td><code>/api/pvp/arena</code></td><td>GET/POST</td><td>擂台赛挑战 / 排名</td></tr>
+      <tr><td><code>/api/pvp/league</code></td><td>GET/POST</td><td>百城联赛报名 / 排名</td></tr>
+      <tr><td><code>/api/friend/visit</code></td><td>POST</td><td>好友互访</td></tr>
+      <tr><td><code>/api/model/sign</code></td><td>GET</td><td>模型文件临时访问签名</td></tr>
+      <tr><td><code>/api/ai/generate</code></td><td>POST</td><td>提交 AI 生成任务</td></tr>
+    </table>
+    <p>模型与图片 URL 使用带签名的临时链接，避免盗链。战斗与结算类接口由服务端权威计算，客户端仅展示。</p>
+  </section>
+
+  <!-- 15 -->
+  <section id="s15">
+    <h3><span class="sec-num">15</span>非功能需求</h3>
+    <div class="kpi">
+      <div><b>≤ 4 MB</b><span>单精模体积上限</span></div>
+      <div><b>60 FPS</b><span>3D 页面目标帧率</span></div>
+      <div><b>≤ 200 MB</b><span>模型缓存上限</span></div>
+      <div><b>API 12+</b><span>鸿蒙最低 SDK</span></div>
+    </div>
+    <ul>
+      <li><b>性能</b>：仅"我的宠物"页有 3D 渲染压力，其余页面保持轻量；自动战斗支持快速结算。</li>
+      <li><b>兼容性</b>：HarmonyOS NEXT（API 12+）优先；Android 8+ / iOS 14+ 次之。</li>
+      <li><b>离线</b>：默认宠物与基础数据离线可用，状态本地保存、联网后同步。</li>
+      <li><b>安全</b>：资源链接签名化；PVP 结果服务端权威判定；AI 生成内容需审核。</li>
+      <li><b>可扩展</b>：装备、装扮、套装、副本、联赛均可配置化扩展，不依赖发版。</li>
+      <li><b>公平性</b>：装扮不含数值，从数据结构与结算逻辑双重保证外观不影响竞技结果。</li>
+    </ul>
+  </section>
+
+  <!-- 16 -->
+  <section id="s16">
+    <h3><span class="sec-num">16</span>开发里程碑（完整方案视图）</h3>
+    <div class="timeline">
+      <div class="tl"><b><span class="phase">阶段 0</span>验证期（已完成）</b><p>H5 原型；混元 3D 生成并压缩宠物模型；3D 旋转与部件动作验证；鸿蒙工程骨架与 Component3D 加载验证。</p></div>
+      <div class="tl"><b><span class="phase">阶段 1</span>MVP 核心</b><p>我的宠物 3D 展示 + 养成 + 能力数值 + 装备穿戴展示；本地状态持久化；鸿蒙真机跑通。（具体范围见第 18 章）</p></div>
+      <div class="tl"><b><span class="phase">阶段 2</span>成长系统</b><p>装备品质与套装、装扮六部位与主题套装、自动副本（四难度 + 组队）、掉落与经济；2.5D 战斗表现。</p></div>
+      <div class="tl"><b><span class="phase">阶段 3</span>社交竞技</b><p>好友互访、对决、擂台赛、百城联赛；服务端权威结算与排名。</p></div>
+      <div class="tl"><b><span class="phase">阶段 4</span>三端与扩展</b><p>ArkUI-X 复用业务层到 Android / iOS；AI 生成宠物；跨设备流转。</p></div>
+    </div>
+    <div class="note"><b>说明</b>此为完整方案的时间视图，<b>非 1.0 排期承诺</b>。1.0 实际范围待第 18 章讨论后确定。</div>
+  </section>
+
+  <!-- 17 -->
+  <section id="s17">
+    <h3><span class="sec-num">17</span>风险与待定项</h3>
+    <div class="grid g2">
+      <div class="note danger"><b>数值平衡</b>装备加成、技能特性、套装效果、战斗公式均未定义，需要在 v1.3 专项设计，否则玩法无法闭环。</div>
+      <div class="note warn"><b>PVP 复杂度</b>百城联赛涉及城市划分、赛程、匹配，建议分阶段上线，先做互访与对决。</div>
+      <div class="note warn"><b>美术资产量</b>装备 9 部位 × 7 品质 + 装扮 6 部位 × 多稀有度，意味着海量图标与 3D 配饰，需评估复用策略（换色 / 换材质）。</div>
+      <div class="note"><b>3D 跨端</b>仅"我的宠物"用 3D，已大幅降低跨端风险；Android/iOS 的 3D 层仍需单独实现。</div>
+      <div class="note warn"><b>装扮变现平衡</b>装扮不带数值，需靠视觉品质与社交展示驱动付费；若外观不够吸引人，变现难以成立。</div>
+      <div class="note danger"><b>范围膨胀</b>本方案系统众多，若 1.0 不严格裁剪，工期与质量风险极高。</div>
+    </div>
+    <h4>待补充内容清单（v1.3）</h4>
+    <ol>
+      <li>各能力属性的初始值、成长曲线与战斗公式。</li>
+      <li>每件装备的具体加成数值与技能特效定义。</li>
+      <li>装备套装列表、件数要求与套装加成。</li>
+      <li>装扮稀有度分档、主题套装清单与视觉效果定义。</li>
+      <li>副本列表、难度参数、掉落表与概率。</li>
+      <li>组队冒险规则与收益分配。</li>
+      <li>PVP 各玩法的匹配、积分、赛季与奖励规则。</li>
+      <li>支付与商业化、内容审核、账号体系选型、数据埋点。</li>
+    </ol>
+    <h4>附：已完成的可复用资产</h4>
+    <ul>
+      <li><code>petpal-h5/</code>：H5 交互原型（3D 旋转与动作验证）。</li>
+      <li><code>StarPetHarmony/</code>：鸿蒙 ArkTS 工程骨架，含 GLB 模型与 Component3D 页面。</li>
+      <li><code>pet-model-min.glb</code>：压缩后的 3D 宠物模型（3.4 MB）。</li>
+    </ul>
+  </section>
+
+  <!-- 18 -->
+  <section id="s18">
+    <h3><span class="sec-num">18</span>版本规划 <span class="req p0">待决策</span></h3>
+    <p>本文档为<b>完整方案</b>，描述产品的最终形态；<b>1.0 版本仅实现其中一个最小可验证子集</b>，用于尽早拿到真实用户反馈。1.0 的具体范围留待单独讨论后锁定，此处先给出决策框架与候选清单。</p>
+    <h4>18.1 分期原则</h4>
+    <ul>
+      <li><b>先验证核心价值</b>：3D 宠物展示与陪伴感是差异化起点，优先做扎实。</li>
+      <li><b>先闭环再扩展</b>：养成 → 装备 → 一个副本的闭环跑通后，再谈装扮与 PVP。</li>
+      <li><b>控制美术量</b>：早期只做少量精品装备/装扮，避免海量资产拖垮工期。</li>
+      <li><b>变现前置验证</b>：用最小装扮/外观样例测试付费意愿，而非等全部内容做完。</li>
+    </ul>
+    <h4>18.2 候选模块清单（1.0 取舍用）</h4>
+    <table>
+      <tr><th>模块</th><th>是否 1.0 候选</th><th>取舍理由</th></tr>
+      <tr><td>我的宠物 3D 展示与旋转</td><td><b>强候选</b></td><td>核心差异化，必须验证</td></tr>
+      <tr><td>基础养成互动（喂食/拍一拍/说话）</td><td><b>强候选</b></td><td>陪伴感来源，实现成本低</td></tr>
+      <tr><td>能力数值</td><td><b>强候选</b></td><td>后续系统的基础，先建骨架</td></tr>
+      <tr><td>装备穿戴展示（少量样例）</td><td>候选</td><td>验证 3D 配饰挂点与属性联动</td></tr>
+      <tr><td>装扮系统（少量样例）</td><td>候选</td><td>验证外观付费意愿，可后置完整体系</td></tr>
+      <tr><td>自动副本（单难度）</td><td>候选</td><td>验证资源循环，先做普通难度</td></tr>
+      <tr><td>四难度 / 组队 / 掉落体系</td><td>建议后置</td><td>数值与内容量大，待核心验证后扩展</td></tr>
+      <tr><td>PVP（互访/对决/擂台/联赛）</td><td>建议后置</td><td>依赖社交密度与数值平衡，晚期介入</td></tr>
+      <tr><td>三端发布（Android/iOS）</td><td>视资源</td><td>鸿蒙先跑通，三端复用随后</td></tr>
+    </table>
+    <h4>18.3 待决策问题</h4>
+    <ol>
+      <li>1.0 主打单一钩子是什么：陪伴感 / 收集 / 竞技？（建议：陪伴感 + 展示）</li>
+      <li>是否包含变现，还是先纯体验验证留存？</li>
+      <li>首发平台：仅鸿蒙，还是鸿蒙 + Android 双端？</li>
+      <li>装备与装扮各先做几件样例，能否用换色复用控制美术量？</li>
+      <li>是否引入服务端，还是 1.0 先用本地持久化跑通？</li>
+    </ol>
+    <div class="note"><b>下一步</b>先就 18.3 的问题做出选择，再据此裁剪出 1.0 范围，形成独立的《1.0 MVP 范围说明》。</div>
+  </section>
+
+  <footer>
+    <p>萌宠世界项目计划书 v1.2 · 生成于 2026-12-16 · 新增六部位装扮系统（纯外观、不影响战力），升级为完整方案并加入版本规划框架；1.0 范围待单独讨论确定。</p>
+  </footer>
+</main>
+</div>
+</body>
+</html>

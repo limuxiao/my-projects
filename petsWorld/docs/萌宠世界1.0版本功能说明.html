@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>萌宠世界 1.0 版本功能说明</title>
+<style>
+:root{
+  --primary:#6c5ce7;--cyan:#3aa8ff;--pink:#ff6fc7;--gold:#e8a94e;
+  --ink:#2d3450;--muted:#7a849e;--line:#e7eaf3;--bg:#f6f7fb;--card:#fff;
+  --blue-soft:#eef4ff;--purple-soft:#f2efff;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.75;font-size:14px}
+.layout{display:flex;max-width:1400px;margin:0 auto}
+aside{width:250px;flex:none;position:sticky;top:0;height:100vh;overflow-y:auto;background:#fff;border-right:1px solid var(--line);padding:26px 0 40px}
+aside .brand{padding:0 22px 18px;border-bottom:1px solid var(--line);margin-bottom:14px}
+aside .brand h1{margin:0;font-size:17px;font-weight:900;letter-spacing:.5px}
+aside .brand p{margin:4px 0 0;font-size:11px;color:var(--muted)}
+aside nav a{display:block;padding:6px 22px;color:var(--muted);text-decoration:none;font-size:12px;font-weight:600;border-left:3px solid transparent;transition:.15s}
+aside nav a:hover{color:var(--primary);background:var(--purple-soft);border-left-color:var(--primary)}
+aside nav a.sub{padding-left:34px;font-size:11px;font-weight:500}
+aside nav .group{padding:12px 22px 3px;font-size:10px;color:#a8afc4;font-weight:800;letter-spacing:1px}
+main{flex:1;min-width:0;padding:0 44px 100px}
+.hero{padding:52px 0 34px;border-bottom:1px solid var(--line);margin-bottom:34px}
+.hero .tag{display:inline-block;background:var(--purple-soft);color:var(--primary);border-radius:999px;padding:5px 13px;font-size:11px;font-weight:800;letter-spacing:.5px;margin-bottom:14px}
+.hero h2{margin:0;font-size:34px;font-weight:900;letter-spacing:1px;background:linear-gradient(100deg,#6c5ce7,#3aa8ff 60%,#ff6fc7);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .lead{margin:12px 0 0;font-size:14px;color:var(--muted);max-width:780px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.meta span{background:#fff;border:1px solid var(--line);border-radius:9px;padding:6px 11px;font-size:11px;color:var(--muted);font-weight:600}
+.meta b{color:var(--ink)}
+section{margin-bottom:46px;scroll-margin-top:20px}
+section>h3{font-size:21px;font-weight:900;margin:0 0 6px;padding-bottom:10px;border-bottom:2px solid var(--line);position:relative}
+section>h3::after{content:"";position:absolute;left:0;bottom:-2px;width:46px;height:2px;background:linear-gradient(90deg,var(--primary),var(--cyan))}
+.sec-num{color:var(--primary);margin-right:8px;font-variant-numeric:tabular-nums}
+h4{font-size:15px;font-weight:800;margin:26px 0 10px}
+h5{font-size:13px;font-weight:800;margin:18px 0 8px;color:var(--primary)}
+p{margin:9px 0}
+ul,ol{margin:9px 0;padding-left:22px}
+li{margin:5px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 22px;margin:14px 0;box-shadow:0 2px 10px rgba(40,50,90,.03)}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:1000px){.g3,.g4{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:760px){aside{display:none}main{padding:0 20px 60px}.g2,.g3,.g4{grid-template-columns:1fr}}
+.mini{border:1px solid var(--line);border-radius:12px;padding:14px;background:#fff}
+.mini .ic{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:13px;margin-bottom:9px}
+.mini b{font-size:13px;display:block;margin-bottom:4px}
+.mini p{font-size:11.5px;color:var(--muted);margin:0;line-height:1.6}
+table{width:100%;border-collapse:collapse;margin:14px 0;background:#fff;border-radius:12px;overflow:hidden;border:1px solid var(--line);font-size:12.5px}
+th{background:var(--purple-soft);color:var(--primary);text-align:left;padding:11px 13px;font-weight:800;white-space:nowrap}
+td{padding:10px 13px;border-top:1px solid var(--line);vertical-align:top}
+tr:hover td{background:#fafbff}
+code{background:#f0f2f8;border-radius:5px;padding:1px 6px;font-family:"SF Mono",Menlo,Consolas,monospace;font-size:11.5px;color:#c0392b}
+pre{background:#1e2337;color:#dfe6ff;border-radius:12px;padding:16px 18px;overflow-x:auto;font-family:"SF Mono",Menlo,Consolas,monospace;font-size:11.5px;line-height:1.7;margin:14px 0}
+pre .k{color:#8fd0ff}pre .s{color:#ffcb8a}pre .c{color:#7a86a8;font-style:italic}
+.note{border-left:4px solid var(--cyan);background:var(--blue-soft);border-radius:0 10px 10px 0;padding:12px 16px;margin:14px 0;font-size:12.5px}
+.note.warn{border-left-color:var(--gold);background:#fff8ec}
+.note.danger{border-left-color:var(--pink);background:#fff0f8}
+.note b{display:block;margin-bottom:3px}
+.req{display:inline-block;font-size:10px;font-weight:800;border-radius:5px;padding:2px 7px;margin-left:6px;vertical-align:middle}
+.lock{background:#ffe9ec;color:#d63b5e}.discuss{background:#fff3df;color:#c98a17}.out{background:#eef1f6;color:#8b93a8}
+.tag2{display:inline-block;font-size:10px;font-weight:800;border-radius:5px;padding:2px 7px;margin-right:6px;vertical-align:middle;background:var(--purple-soft);color:var(--primary)}
+.ok{color:#2c9a6b;font-weight:800}.no{color:#d63b5e;font-weight:800}
+footer{border-top:1px solid var(--line);padding-top:20px;color:var(--muted);font-size:11.5px}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside>
+  <div class="brand"><h1>萌宠世界</h1><p>1.0 版本功能说明 · 讨论稿</p></div>
+  <nav>
+    <div class="group">范围</div>
+    <a href="#s1">1. 文档定位</a>
+    <a href="#s2">2. 1.0 目标与成功标准</a>
+    <a href="#s3">3. 范围总览</a>
+    <div class="group">功能</div>
+    <a href="#s4">4. 核心功能（建议锁定）</a>
+    <a href="#s4" class="sub">F1 3D 展示</a>
+    <a href="#s4" class="sub">F2 养成互动</a>
+    <a href="#s4" class="sub">F3 能力数值</a>
+    <a href="#s4" class="sub">F4 本地持久化</a>
+    <a href="#s4" class="sub">F5 鸿蒙端跑通</a>
+    <a href="#s5">5. 增强模块（取舍已定）</a>
+    <a href="#s5" class="sub">F6 装备样例（纳入）</a>
+    <a href="#s5" class="sub">F7 装扮样例（不做）</a>
+    <a href="#s5" class="sub">F8 单副本（纳入）</a>
+    <a href="#s6">6. 明确排除</a>
+    <div class="group">决策与交付</div>
+    <a href="#s7">7. 待决策问题</a>
+    <a href="#s8">8. 技术方案要点</a>
+    <a href="#s9">9. 交付物与验收</a>
+    <a href="#s10">10. 风险与依赖</a>
+  </nav>
+</aside>
+
+<main>
+  <div class="hero">
+    <span class="tag">MVP SCOPE · v0.2 · 讨论稿</span>
+    <h2>萌宠世界 1.0 版本功能说明</h2>
+    <p class="lead">本文档用于梳理和讨论 1.0 版本需要做什么。它基于《萌宠世界项目计划书 v1.2》第 18 章的分期原则，把"建议锁定"的核心功能写实、把增强模块的取舍逐项拍板、把"明确不做"的边界划清。当前 Q4 已定：<b>F6 装备样例与 F8 单副本纳入，F7 装扮样例明确不做</b>；其余问题待确认。</p>
+    <div class="meta">
+      <span>版本 <b>v0.2 讨论稿</b></span>
+      <span>状态 <b>部分已定</b></span>
+      <span>日期 <b>2026-12-16</b></span>
+      <span>依据 <b>项目计划书 v1.2 第18章</b></span>
+      <span>首发 <b>HarmonyOS 优先</b></span>
+      <span>数据 <b>建议本地持久化，无服务端</b></span>
+      <span>Q4 决策 <b>F6/F8 纳入 · F7 不做</b></span>
+    </div>
+  </div>
+
+  <!-- 1 -->
+  <section id="s1">
+    <h3><span class="sec-num">01</span>文档定位</h3>
+    <p>完整项目计划书描述的是产品最终形态，系统众多。1.0 的目标是<b>用最小成本验证核心价值</b>，而不是把计划书里的功能做一遍。本文档有三层作用：</p>
+    <div class="grid g3">
+      <div class="mini"><div class="ic" style="background:var(--primary)">锁</div><b>锁定核心</b><p>明确 1.0 建议必做的 5 项功能，作为讨论基线。</p></div>
+      <div class="mini"><div class="ic" style="background:var(--gold)">议</div><b>逐项取舍</b><p>装备、装扮、副本的 1.0 取舍；Q4 已定 F6/F8 纳入、F7 不做。</p></div>
+      <div class="mini"><div class="ic" style="background:#8b93a8">界</div><b>划清边界</b><p>写清 1.0 明确不做的事，防止范围膨胀。</p></div>
+    </div>
+    <div class="note"><b>阅读方式</b>先看第 3 章范围总览建立全局印象，再逐项看第 4/5 章的功能说明；有分歧的地方集中在第 7 章待决策问题，逐条回复即可。</div>
+  </section>
+
+  <!-- 2 -->
+  <section id="s2">
+    <h3><span class="sec-num">02</span>1.0 目标与成功标准</h3>
+    <h4>2.1 一句话目标</h4>
+    <p>做出一个能跑在鸿蒙真机上的"3D 宠物陪伴"最小闭环：<b>打开就有一只可旋转、会动的宠物，能互动、能成长、状态能保存</b>。Q4 决策后，1.0 进一步纳入装备与单副本，形成"装备 → 副本 → 口粮/装备"的最小成长循环。</p>
+    <h4>2.2 三个验证问题</h4>
+    <ol>
+      <li><b>价值验证</b>：用户是否愿意反复打开"我的宠物"看 3D 宠物？（展示与陪伴是否成立）</li>
+      <li><b>养成验证</b>：喂食/拍一拍等轻互动能否带来次日回访？（最低限度的黏性）</li>
+      <li><b>技术验证</b>：鸿蒙端 3D 渲染、模型加载、旋转缩放是否流畅稳定？（技术路线是否可行）</li>
+    </ol>
+    <h4>2.3 建议的成功标准（可讨论调整）</h4>
+    <table>
+      <tr><th>维度</th><th>建议指标</th><th>说明</th></tr>
+      <tr><td>技术</td><td>3D 页稳定 ≥ 30 FPS，无崩溃</td><td>鸿蒙真机上验证，先不追求 60 FPS</td></tr>
+      <tr><td>互动</td><td>单次打开平均发生 ≥ 2 次互动</td><td>说明陪伴感有触发</td></tr>
+      <tr><td>留存</td><td>次日回访率作为观察值</td><td>1.0 阶段先记录，不设硬性门槛</td></tr>
+      <tr><td>体验</td><td>首次启动到看见宠物 ≤ 3 秒</td><td>模型内置，避免首屏等待</td></tr>
+    </table>
+    <div class="note warn"><b>非目标</b>1.0 不追求内容数量、不做竞技排名、不做全平台发布、不做服务端重逻辑、不做装扮。这些都留给完整方案的后续阶段。</div>
+  </section>
+
+  <!-- 3 -->
+  <section id="s3">
+    <h3><span class="sec-num">03</span>范围总览</h3>
+    <table>
+      <tr><th>模块</th><th>1.0 处理</th><th>说明</th></tr>
+      <tr><td>F1 我的宠物 3D 展示与旋转</td><td><span class="req lock">建议锁定</span></td><td>核心差异化，必须验证</td></tr>
+      <tr><td>F2 基础养成互动</td><td><span class="req lock">建议锁定</span></td><td>陪伴感来源，实现成本低</td></tr>
+      <tr><td>F3 能力数值骨架</td><td><span class="req lock">建议锁定</span></td><td>后续系统的地基，先建结构</td></tr>
+      <tr><td>F4 本地数据持久化</td><td><span class="req lock">建议锁定</span></td><td>无服务端也能完整体验</td></tr>
+      <tr><td>F5 鸿蒙端跑通</td><td><span class="req lock">建议锁定</span></td><td>验证技术路线，真机可运行</td></tr>
+      <tr><td>F6 装备样例（少量）</td><td><span class="req lock">已纳入</span></td><td>验证 3D 配饰挂点与属性联动</td></tr>
+      <tr><td>F7 装扮样例（少量）</td><td><span class="req out">明确不做</span></td><td>装扮整体后置，1.0 不投入</td></tr>
+      <tr><td>F8 自动副本（单难度）</td><td><span class="req lock">已纳入</span></td><td>验证资源循环，先做普通难度</td></tr>
+      <tr><td>四难度 / 组队 / 完整掉落</td><td><span class="req out">明确排除</span></td><td>内容与数值量大，后置</td></tr>
+      <tr><td>PVP 全部玩法</td><td><span class="req out">明确排除</span></td><td>依赖社交密度与数值平衡，后置</td></tr>
+      <tr><td>Android / iOS 发布</td><td><span class="req out">明确排除</span></td><td>鸿蒙先跑通，三端复用随后</td></tr>
+      <tr><td>AI 生成 / 跨设备流转 / 服务端</td><td><span class="req out">明确排除</span></td><td>扩展期功能</td></tr>
+    </table>
+  </section>
+
+  <!-- 4 -->
+  <section id="s4">
+    <h3><span class="sec-num">04</span>核心功能（建议锁定）<span class="req lock">5 项</span></h3>
+
+    <h4><span class="tag2">F1</span>我的宠物 3D 展示与旋转</h4>
+    <div class="card">
+      <p><b>目标</b>：让宠物"活"起来——可 360° 查看、有生命感，作为产品的第一印象。</p>
+      <ul>
+        <li>加载内置 GLB 宠物模型（复用已有压缩资产 <code>pet-model-min.glb</code>，约 3.4 MB）。</li>
+        <li>支持拖拽 360° 旋转、双指/滚轮缩放、左右旋转按钮、复位。</li>
+        <li>带基础动效：待机呼吸/摆动、拍一拍反馈动作；<b>部件动作（头/尾/四肢）作为增强目标</b>，若工期紧可先用整体动效替代。</li>
+      </ul>
+      <p><b>验收</b>：真机上旋转顺滑、模型加载 ≤ 3 秒、动作自然不穿模。</p>
+      <p><b>明确不做</b>：多宠物切换、模型换装加载、复杂场景与光照。</p>
+    </div>
+
+    <h4><span class="tag2">F2</span>基础养成互动</h4>
+    <div class="card">
+      <p><b>目标</b>：提供最低限度的陪伴感与回访理由。</p>
+      <ul>
+        <li>三项互动：喂食、拍一拍、说话（文字气泡反馈）。</li>
+        <li>三项状态：心情值、饱食度、亲密度，随时间自然衰减。</li>
+        <li>互动反馈：数值变化 + 宠物动作/表情 + 简短气泡文案。</li>
+        <li>宠物等级与经验：互动积累经验，升级有提示。</li>
+      </ul>
+      <p><b>验收</b>：每次互动都有可见反馈；关闭应用再打开，状态延续。</p>
+      <p><b>明确不做</b>：完整心情系统、多宠物、社交互动。</p>
+    </div>
+
+    <h4><span class="tag2">F3</span>能力数值骨架</h4>
+    <div class="card">
+      <p><b>目标</b>：建立后续装备/副本/PVP 共用的数值地基，1.0 只展示不深用。</p>
+      <ul>
+        <li>六项基础属性：HP / ATK / DEF / SPD / CRIT / LUK，随等级成长。</li>
+        <li>属性面板：展示当前数值与来源（基础/装备/套装占位）。</li>
+        <li>数据结构预留装备加成与套装加成字段，1.0 由 F6 装备样例填充装备加成。</li>
+      </ul>
+      <p><b>验收</b>：属性随等级正确变化，面板展示清晰。</p>
+      <p><b>明确不做</b>：战斗公式、技能特性、数值平衡。</p>
+    </div>
+
+    <h4><span class="tag2">F4</span>本地数据持久化</h4>
+    <div class="card">
+      <p><b>目标</b>：1.0 无服务端也能完整体验，状态不丢。</p>
+      <ul>
+        <li>本地保存：宠物状态、属性、等级、互动时间戳、装备选择（F6）。</li>
+        <li>离线可用：默认宠物模型内置，启动无需联网。</li>
+        <li>弱网/无网下功能正常，不出现加载失败阻塞。</li>
+      </ul>
+      <p><b>验收</b>：杀进程重启后状态延续；断网可完整使用。</p>
+      <p><b>明确不做</b>：云同步、多设备同步、账号体系。</p>
+    </div>
+
+    <h4><span class="tag2">F5</span>鸿蒙端跑通</h4>
+    <div class="card">
+      <p><b>目标</b>：在真机/模拟器上验证 ArkTS + ArkGraphics 3D 技术路线。</p>
+      <ul>
+        <li>基于已有 <code>StarPetHarmony/</code> 工程骨架继续开发。</li>
+        <li><code>Component3D</code> 自动场景模式加载 GLB，先跑通显示与手势。</li>
+        <li>基础 UI 与 2D 页面用 ArkUI 实现。</li>
+      </ul>
+      <p><b>验收</b>：鸿蒙真机安装成功，3D 页可用，无崩溃。</p>
+      <p><b>明确不做</b>：Android/iOS 构建、分布式流转、ArkUI-X 跨端。</p>
+    </div>
+    <div class="note"><b>注意</b><code>Component3D</code> 自动场景模式只有默认旋转/缩放手势，若要实现"头/尾/四肢部件动作"需切到自定义 <code>Scene</code> 模式。1.0 是否投入这部分，建议作为 F1 的增强项视工期决定。</div>
+  </section>
+
+  <!-- 5 -->
+  <section id="s5">
+    <h3><span class="sec-num">05</span>增强模块（取舍已定）<span class="req lock">F6/F8 纳入</span></h3>
+    <p>Q4 已拍板：<b>F6 装备样例与 F8 单副本纳入 1.0，F7 装扮样例明确不做</b>。下面保留各模块的范围说明作为开发依据；F7 仅记录决策与后置理由，不再作为 1.0 工作项。</p>
+
+    <h4><span class="tag2">F6</span>装备样例（少量）<span class="req lock">纳入 1.0</span></h4>
+    <div class="card">
+      <p><b>1.0 范围</b>：选 3 个代表部位（如武器/上衣/鞋子），各 1~2 件样例装备；穿戴后在 3D 页显示配饰并改变属性；属性面板显示加成来源。</p>
+      <p><b>价值</b>：验证 3D 配饰挂点方案与"装备→属性"联动，为完整装备系统探路。</p>
+      <p><b>代价</b>：需要少量 3D 配饰美术 + 挂点绑定工作。</p>
+    </div>
+
+    <h4><span class="tag2">F7</span>装扮样例（少量）<span class="req out">1.0 明确不做</span></h4>
+    <div class="card">
+      <p><b>决策</b>：1.0 不做装扮系统，也不保留样例；装扮整体后置到后续版本。</p>
+      <p><b>价值（后置）</b>：外观搭配体验与"用户是否愿意为外观付费"的验证，留到 1.0 核心闭环验证之后再评估。</p>
+      <p><b>影响</b>：1.0 的 3D 页只展示宠物本体与装备配饰，不涉及装扮挂点；变现验证相应推迟。</p>
+    </div>
+
+    <h4><span class="tag2">F8</span>自动副本（单难度）<span class="req lock">纳入 1.0</span></h4>
+    <div class="card">
+      <p><b>1.0 范围</b>：1 个副本、仅"普通"难度、战斗自动结算、掉落口粮与样例装备（对接 F6）；可跳过战斗直接领奖。</p>
+      <p><b>价值</b>：验证"养成→资源→消耗"循环是否成立，为四难度与组队探路。</p>
+      <p><b>代价</b>：需要 2.5D 战斗表现与基础结算逻辑；产出装备由 F6 承接，不掉落装扮。</p>
+    </div>
+    <div class="note"><b>已确认的依赖关系</b>F8 副本掉落口粮与样例装备，正好由 F6 提供穿戴与属性出口，两者构成 1.0 的最小成长循环；F7 不做，副本不掉落装扮，装扮验证整体后置。</div>
+  </section>
+
+  <!-- 6 -->
+  <section id="s6">
+    <h3><span class="sec-num">06</span>明确排除（1.0 不做）</h3>
+    <div class="grid g2">
+      <div class="mini"><b>完整装备体系</b><p>九部位 × 七品质全套、套装、技能特效、数值平衡 —— 后置；1.0 仅做 F6 少量样例。</p></div>
+      <div class="mini"><b>装扮系统（全部）</b><p>六部位、稀有度分档、主题套装、特效光环，<b>含样例（F7）全部不做</b> —— 整体后置。</p></div>
+      <div class="mini"><b>副本扩展</b><p>勇士/王者/地狱难度、组队冒险、完整掉落表与概率 —— 后置。</p></div>
+      <div class="mini"><b>PVP 全部</b><p>好友互访、对决、擂台赛、百城联赛 —— 依赖社交密度与数值平衡，1.0 不碰。</p></div>
+      <div class="mini"><b>三端发布</b><p>Android / iOS 版本、ArkUI-X 跨端复用 —— 鸿蒙跑通后再铺开。</p></div>
+      <div class="mini"><b>服务端与账号</b><p>云同步、账号体系、支付、内容审核、数据埋点 —— 扩展期处理。</p></div>
+      <div class="mini"><b>AI 生成宠物</b><p>文生 3D、审核入库 —— 资产管线验证后再做。</p></div>
+      <div class="mini"><b>跨设备流转</b><p>鸿蒙分布式、多端状态流转 —— 扩展期处理。</p></div>
+    </div>
+  </section>
+
+  <!-- 7 -->
+  <section id="s7">
+    <h3><span class="sec-num">07</span>待决策问题 <span class="req discuss">Q4 已定，其余待定</span></h3>
+    <p>下面 5 个问题决定 1.0 的最终范围。每行都给了建议选项；<b>Q4 已按你的决策锁定</b>，其余你可以回复"按建议"或逐条调整。</p>
+    <table>
+      <tr><th>#</th><th>问题</th><th>选项</th><th>建议 / 决策</th><th>影响</th></tr>
+      <tr>
+        <td>Q1</td><td>1.0 主打钩子是什么？</td>
+        <td>陪伴展示 / 收集 / 竞技</td>
+        <td><b>陪伴展示</b></td>
+        <td>决定 F1/F2 是否成为绝对重心</td>
+      </tr>
+      <tr>
+        <td>Q2</td><td>1.0 是否包含变现？</td>
+        <td>纯体验验证 / 外观付费验证</td>
+        <td><b>纯体验，先验证留存</b>（F7 不做后，变现验证已无载体，顺延后续版本）</td>
+        <td>决定是否做支付（当前倾向不做）</td>
+      </tr>
+      <tr>
+        <td>Q3</td><td>首发平台？</td>
+        <td>仅鸿蒙 / 鸿蒙+Android</td>
+        <td><b>仅鸿蒙</b>，先跑通真机</td>
+        <td>影响工程范围与测试成本</td>
+      </tr>
+      <tr>
+        <td>Q4</td><td>F6/F7/F8 是否纳入 1.0？</td>
+        <td>全纳入 / 只装扮 / 全后置</td>
+        <td><b>已定：F6 装备样例 + F8 单副本纳入；F7 装扮样例明确不做</b></td>
+        <td>1.0 形成"装备→副本→装备/口粮"最小循环</td>
+      </tr>
+      <tr>
+        <td>Q5</td><td>是否引入服务端？</td>
+        <td>纯本地 / 最小服务端</td>
+        <td><b>纯本地持久化</b></td>
+        <td>决定是否需要后端开发（backend 目录仍为空）</td>
+      </tr>
+    </table>
+    <div class="note"><b>Q4 已决策</b>：1.0 定为"带装备与副本循环的 MVP"（F6+F8），不做装扮。剩余 Q1/Q2/Q3/Q5 待你确认。</div>
+  </section>
+
+  <!-- 8 -->
+  <section id="s8">
+    <h3><span class="sec-num">08</span>技术方案要点（1.0）</h3>
+    <table>
+      <tr><th>项</th><th>1.0 方案</th></tr>
+      <tr><td>技术栈</td><td>ArkTS + ArkUI（鸿蒙原生），ArkGraphics 3D <code>Component3D</code></td></tr>
+      <tr><td>3D 资产</td><td>内置 <code>pet-model-min.glb</code>（3.4 MB）+ F6 少量装备配饰样例；不做装扮资产</td></tr>
+      <tr><td>3D 场景</td><td>先用自动场景模式跑通显示与手势；部件动作视工期切自定义 <code>Scene</code></td></tr>
+      <tr><td>数据</td><td>本地持久化（首版无服务端），状态结构预留装备字段</td></tr>
+      <tr><td>渲染范围</td><td>仅"我的宠物"页 3D，其余 2D</td></tr>
+      <tr><td>验证方式</td><td>鸿蒙真机或模拟器；<code>Component3D</code> 不支持 IDE 预览器</td></tr>
+    </table>
+  </section>
+
+  <!-- 9 -->
+  <section id="s9">
+    <h3><span class="sec-num">09</span>交付物与验收</h3>
+    <h4>9.1 交付物清单</h4>
+    <ul>
+      <li>可安装的鸿蒙应用（真机可运行）。</li>
+      <li>"我的宠物"3D 页面：旋转、缩放、基础动效、互动反馈。</li>
+      <li>养成与属性面板：互动、状态衰减、等级成长、六项属性展示。</li>
+      <li>本地持久化：状态保存与离线可用。</li>
+      <li>装备样例（F6）、单副本功能（F8）；不含装扮。</li>
+      <li>本功能说明的定稿版（锁定范围后更新）。</li>
+    </ul>
+    <h4>9.2 验收清单</h4>
+    <ul>
+      <li>真机安装与启动正常，首屏 ≤ 3 秒看到宠物。</li>
+      <li>3D 旋转/缩放流畅，无穿模、无崩溃。</li>
+      <li>互动有反馈，状态随时间合理变化。</li>
+      <li>杀进程重启后状态延续；断网可用。</li>
+      <li>（F6）装备配饰穿戴正确显示与切换，属性面板反映加成。</li>
+      <li>（F8）副本可自动完成并结算口粮与装备。</li>
+    </ul>
+  </section>
+
+  <!-- 10 -->
+  <section id="s10">
+    <h3><span class="sec-num">10</span>风险与依赖</h3>
+    <div class="grid g2">
+      <div class="note warn"><b>真机依赖</b><code>Component3D</code> 不支持 IDE 预览器，必须有鸿蒙真机或模拟器；DevEco Studio 与 SDK 需先安装到位。</div>
+      <div class="note warn"><b>部件动作成本</b>自动场景模式无部件动作；若要头/尾/四肢动作需自定义 Scene，工作量明显增加。</div>
+      <div class="note"><b>美术样例</b>F6 需要少量 3D 装备配饰与 2D 图标，建议用换色复用控制成本；F7 不做，无装扮美术负担。</div>
+      <div class="note danger"><b>范围膨胀</b>1.0 最怕把计划书的玩法都塞进来；第 6 章"明确排除"应严格执行。</div>
+    </div>
+    <div class="note"><b>下一步</b>Q4 已定并同步。请回复第 7 章剩余问题 Q1/Q2/Q3/Q5 → 我据此把本文档从 v0.2 讨论稿更新为 v1.0 定稿，锁定全部范围。</div>
+  </section>
+
+  <footer>
+    <p>萌宠世界 1.0 版本功能说明 v0.2（讨论稿）· 更新于 2026-12-16 · 依据《萌宠世界项目计划书 v1.2》第 18 章 · Q4 已定（F6/F8 纳入、F7 不做），Q1/Q2/Q3/Q5 待决策。</p>
+  </footer>
+</main>
+</div>
+</body>
+</html>

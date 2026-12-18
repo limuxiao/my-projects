@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0a1029">
+<title>星野宠物</title>
+<style>
+:root{
+  --cyan:#5ee7ff; --cyan2:#3aa8ff; --pink:#ff6fc7; --purple:#a78bfa;
+  --gold:#ffd16b; --ink:#eaf2ff; --muted:#9aa8c8;
+  --glass:rgba(255,255,255,.07); --line:rgba(255,255,255,.14);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:#050817;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+body{display:flex;justify-content:center;min-height:100vh}
+.app{position:relative;width:min(430px,100vw);height:min(812px,100vh);overflow:hidden;
+  background:radial-gradient(ellipse 75% 45% at 50% 0%,#23306b 0%,#121b45 42%,#090f2b 75%,#060a1c 100%)}
+.stars{position:absolute;inset:0;pointer-events:none;z-index:0}
+.stars i{position:absolute;border-radius:50%;background:#fff;animation:twinkle 3s ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:.15;transform:scale(.7)}50%{opacity:.9;transform:scale(1.25)}}
+.glow{position:absolute;border-radius:50%;filter:blur(46px);pointer-events:none;z-index:0}
+.g1{width:280px;height:280px;left:-90px;top:170px;background:rgba(72,190,255,.25)}
+.g2{width:300px;height:300px;right:-110px;top:330px;background:rgba(255,90,190,.18)}
+.g3{width:260px;height:260px;left:60px;bottom:110px;background:rgba(120,90,255,.2)}
+/* 状态栏 */
+.statusbar{position:relative;z-index:6;display:flex;align-items:center;justify-content:space-between;padding:8px 16px 2px;font-size:11px;font-weight:700;letter-spacing:.3px}
+.statusbar .right{display:flex;align-items:center;gap:5px}
+.sig{display:flex;align-items:flex-end;gap:2px;height:9px}
+.sig i{width:3px;background:#fff;border-radius:1px}
+.sig i:nth-child(1){height:3px}.sig i:nth-child(2){height:5px}.sig i:nth-child(3){height:7px}.sig i:nth-child(4){height:9px}
+.wifi{width:12px;height:9px;border:2px solid #fff;border-bottom:none;border-radius:12px 12px 0 0;position:relative;opacity:.9}
+.wifi::after{content:"";position:absolute;width:4px;height:4px;border-radius:50%;background:#fff;bottom:-3px;left:2px}
+.bat{width:19px;height:9px;border:1.5px solid #fff;border-radius:3px;position:relative;padding:1px}
+.bat::after{content:"";position:absolute;right:-4px;top:2px;width:2px;height:4px;background:#fff;border-radius:0 2px 2px 0}
+.bat i{display:block;height:100%;background:var(--cyan);border-radius:1px}
+/* 页面 */
+.page{display:none;position:relative;z-index:2;height:100%;padding:4px 14px 84px;flex-direction:column;animation:pageIn .3s ease}
+.page.active{display:flex}
+@keyframes pageIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.phead{display:flex;align-items:center;justify-content:space-between;height:42px;margin-bottom:6px}
+.phead h1{margin:0;font-size:15px;font-weight:800;letter-spacing:1px}
+.icon-btn{width:30px;height:30px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:#dfe8ff;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.icon-btn svg{width:16px;height:16px}
+/* 玻璃卡片 */
+.card{background:linear-gradient(145deg,rgba(255,255,255,.1),rgba(255,255,255,.04));border:1px solid var(--line);border-radius:18px;backdrop-filter:blur(14px);box-shadow:0 8px 28px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.1)}
+.card-title{font-size:11px;font-weight:800;letter-spacing:.5px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between}
+.card-title .more{font-size:13px;color:var(--muted)}
+/* 主页顶部卡片 */
+.top-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.top-card{padding:12px 11px;height:112px;position:relative;overflow:hidden}
+.mini-pets{display:flex;align-items:flex-end;gap:4px;margin-top:2px}
+.mini-pets img{width:46px;height:52px;object-fit:cover;object-position:top;border-radius:10px;mix-blend-mode:screen}
+.mini-pets .a{width:40px;height:46px;opacity:.85}
+.mood-txt{font-size:9px;color:var(--cyan);margin-top:5px;font-weight:700}
+.prop-row{display:flex;gap:6px;margin-top:9px}
+.prop{width:38px;height:38px;border-radius:13px;display:flex;align-items:center;justify-content:center;cursor:pointer;border:1px solid rgba(255,255,255,.18);transition:transform .15s}
+.prop:active{transform:scale(.9)}
+.prop svg{width:20px;height:20px}
+.prop.p1{background:linear-gradient(135deg,#5ee7ff,#3aa8ff);box-shadow:0 0 14px rgba(94,231,255,.35)}
+.prop.p2{background:linear-gradient(135deg,#ffd16b,#ff9e5e);box-shadow:0 0 14px rgba(255,209,107,.3)}
+.prop.p3{background:linear-gradient(135deg,#ff8fd0,#a06bff);box-shadow:0 0 14px rgba(255,143,208,.3)}
+.prop.p4{background:linear-gradient(135deg,#8ef0b4,#3ec9a0);box-shadow:0 0 14px rgba(142,240,180,.3)}
+/* 宠物展示 */
+.pet-stage{position:relative;flex:1;min-height:270px;max-height:430px;display:flex;align-items:center;justify-content:center;margin:2px 0 -6px}
+.pet-stage::before{content:"";position:absolute;width:250px;height:250px;border-radius:50%;background:radial-gradient(circle,rgba(94,231,255,.2),transparent 68%);filter:blur(8px);bottom:18px}
+.pet-stage img{position:relative;width:272px;max-width:88%;z-index:2;filter:drop-shadow(0 18px 26px rgba(0,0,0,.4));animation:floatPet 4s ease-in-out infinite;mix-blend-mode:screen;
+  -webkit-mask-image:radial-gradient(ellipse 74% 70% at 50% 48%,#000 56%,transparent 100%);mask-image:radial-gradient(ellipse 74% 70% at 50% 48%,#000 56%,transparent 100%)}
+.pet-stage img.bounce{animation:bouncePet .55s ease 2}
+.pet-stage img.shake{animation:shakePet .4s ease 3}
+@keyframes floatPet{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+@keyframes bouncePet{0%,100%{transform:translateY(0) scale(1)}40%{transform:translateY(-24px) scale(1.04)}}
+@keyframes shakePet{0%,100%{transform:rotate(0)}25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}}
+.bubble{position:absolute;z-index:5;top:24px;left:50%;transform:translateX(-50%);background:rgba(255,255,255,.92);color:#233; font-size:11px;font-weight:700;padding:8px 12px;border-radius:14px 14px 14px 4px;box-shadow:0 8px 20px rgba(0,0,0,.3);opacity:0;transition:.2s;white-space:nowrap;max-width:82%;overflow:hidden;text-overflow:ellipsis}
+.bubble.show{opacity:1;transform:translateX(-50%) translateY(-4px)}
+/* 主页下卡片 */
+.bottom-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bottom-card{padding:12px 11px;height:96px;cursor:pointer}
+.task-list{display:flex;gap:8px;margin-top:8px}
+.task-ico{width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#5ee7ff,#3aa8ff)}
+.task-ico.g{background:linear-gradient(135deg,#ffd16b,#ff9e5e)}
+.task-ico.p{background:linear-gradient(135deg,#c79bff,#8b6bff)}
+.task-ico svg{width:19px;height:19px}
+.device-ico{display:flex;align-items:center;gap:6px;margin-top:9px}
+.device-ico svg{width:22px;height:22px;color:var(--cyan)}
+.wave{display:flex;align-items:flex-end;gap:2px;height:20px;margin-left:auto}
+.wave i{width:3px;background:linear-gradient(180deg,var(--cyan),var(--pink));border-radius:2px;animation:wave 1s ease-in-out infinite alternate}
+.wave i:nth-child(1){height:8px}.wave i:nth-child(2){height:16px;animation-delay:.2s}.wave i:nth-child(3){height:11px;animation-delay:.4s}.wave i:nth-child(4){height:19px;animation-delay:.1s}
+@keyframes wave{to{height:5px}}
+/* 宠物信息条 */
+.pet-info{display:flex;align-items:center;gap:10px;padding:8px 10px}
+.pet-info img{width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid rgba(94,231,255,.6)}
+.pet-info .nm{font-size:14px;font-weight:900}
+.tags{display:flex;gap:5px;margin-top:4px;flex-wrap:wrap}
+.tag{font-size:8.5px;padding:3px 6px;border-radius:999px;background:rgba(94,231,255,.14);color:var(--cyan);border:1px solid rgba(94,231,255,.3);font-weight:700}
+.tag.p{background:rgba(255,111,199,.14);color:var(--pink);border-color:rgba(255,111,199,.3)}
+.tag.g{background:rgba(255,209,107,.14);color:var(--gold);border-color:rgba(255,209,107,.3)}
+/* 互动页 */
+.dance-stage{position:relative;flex:1;min-height:330px;max-height:500px;display:flex;align-items:center;justify-content:center}
+.dance-stage::before{content:"";position:absolute;width:250px;height:250px;border-radius:50%;border:2px solid rgba(94,231,255,.4);bottom:30px;box-shadow:0 0 30px rgba(94,231,255,.25),inset 0 0 30px rgba(255,111,199,.2)}
+.dance-stage img.pet{position:relative;z-index:2;width:240px;max-width:80%;mix-blend-mode:screen;filter:drop-shadow(0 14px 22px rgba(0,0,0,.4));animation:floatPet 3s ease-in-out infinite;
+  -webkit-mask-image:radial-gradient(ellipse 70% 66% at 50% 46%,#000 56%,transparent 100%);mask-image:radial-gradient(ellipse 70% 66% at 50% 46%,#000 56%,transparent 100%)}
+.dance-stage img.pet.dancing{animation:dancePet .42s ease-in-out 8}
+@keyframes dancePet{0%,100%{transform:rotate(-6deg) translateY(0)}50%{transform:rotate(6deg) translateY(-14px)}}
+.sound{position:absolute;width:34px;height:34px;border:2px solid var(--cyan);border-radius:50%;opacity:.7;animation:soundPulse 1.2s ease-out infinite}
+.sound.s2{border-color:var(--pink);animation-delay:.4s}
+@keyframes soundPulse{0%{transform:scale(.5);opacity:.8}100%{transform:scale(2.2);opacity:0}}
+.s1pos{left:20%;top:38%}.s2pos{right:22%;top:44%}
+.side-actions{position:absolute;right:2px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:9px;z-index:4}
+.side-btn{width:44px;height:44px;border-radius:15px;border:1px solid var(--line);background:rgba(255,255,255,.1);backdrop-filter:blur(8px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#fff;font-size:8px;cursor:pointer}
+.side-btn svg{width:17px;height:17px}
+.big-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:-6px}
+.big-btn{border:none;border-radius:16px;padding:13px 4px;color:#fff;font-size:11px;font-weight:800;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;transition:transform .15s}
+.big-btn:active{transform:scale(.95)}
+.big-btn svg{width:22px;height:22px}
+.big-btn.c{background:linear-gradient(135deg,#5ee7ff,#3aa8ff);box-shadow:0 8px 20px rgba(94,231,255,.3)}
+.big-btn.y{background:linear-gradient(135deg,#ffd16b,#ff9e5e);box-shadow:0 8px 20px rgba(255,209,107,.28)}
+.big-btn.p{background:linear-gradient(135deg,#ff8fd0,#a06bff);box-shadow:0 8px 20px rgba(255,143,208,.28)}
+.ai-note{text-align:center;font-size:9px;color:#7f8bb0;margin-top:12px}
+/* 装扮页 */
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:9px}
+.stat{padding:9px 5px;text-align:center;border-radius:13px;background:rgba(255,255,255,.06);border:1px solid var(--line)}
+.stat svg{width:17px;height:17px}
+.stat b{display:block;font-size:13px;margin-top:3px}
+.stat small{font-size:8px;color:var(--muted)}
+.dress-layout{display:grid;grid-template-columns:42% 58%;gap:8px;margin-top:8px;flex:1;min-height:250px;max-height:400px}
+.dress-pet{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.dress-pet img{width:100%;height:100%;object-fit:cover;object-position:center top;mix-blend-mode:screen;animation:floatPet 4s ease-in-out infinite;
+  -webkit-mask-image:radial-gradient(ellipse 96% 64% at 42% 48%,#000 62%,transparent 100%);mask-image:radial-gradient(ellipse 96% 64% at 42% 48%,#000 62%,transparent 100%)}
+.dress-panel{padding:10px;overflow-y:auto;scrollbar-width:none}
+.dress-panel::-webkit-scrollbar{display:none}
+.seg{display:flex;gap:4px;background:rgba(0,0,0,.25);border-radius:9px;padding:3px}
+.seg button{flex:1;border:none;background:none;color:#9aa8c8;font-size:9px;font-weight:800;padding:5px 2px;border-radius:7px;cursor:pointer}
+.seg button.on{background:linear-gradient(135deg,rgba(94,231,255,.3),rgba(167,139,250,.3));color:#fff}
+.subseg{display:flex;gap:5px;margin:8px 0;flex-wrap:wrap}
+.subseg button{border:1px solid var(--line);background:rgba(255,255,255,.04);color:#9aa8c8;border-radius:8px;font-size:8px;padding:4px 7px;cursor:pointer}
+.subseg button.on{border-color:var(--cyan);color:var(--cyan);background:rgba(94,231,255,.12)}
+.item-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.item{border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.05);padding:6px 3px;text-align:center;cursor:pointer;position:relative}
+.item.sel{border-color:var(--cyan);background:rgba(94,231,255,.16);box-shadow:0 0 12px rgba(94,231,255,.25)}
+.item .ico{width:32px;height:32px;border-radius:10px;margin:0 auto 4px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,rgba(94,231,255,.25),rgba(167,139,250,.25))}
+.item .ico svg{width:18px;height:18px}
+.item b{font-size:7.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item small{font-size:7px;color:var(--gold)}
+.dress-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.dress-actions button{border:none;border-radius:14px;padding:12px;color:#fff;font-size:11px;font-weight:800;cursor:pointer}
+.dress-actions .save{background:linear-gradient(135deg,#5ee7ff,#3aa8ff);box-shadow:0 8px 20px rgba(94,231,255,.28)}
+.dress-actions .rand{background:linear-gradient(135deg,#ff8fd0,#a06bff);box-shadow:0 8px 20px rgba(255,143,208,.28)}
+/* 设备页 */
+.dev-title{text-align:center;margin:14px 0 4px}
+.dev-title h2{margin:0;font-size:22px;font-weight:900;letter-spacing:2px}
+.dev-title p{margin:6px 0 0;font-size:10px;color:var(--muted)}
+.dev-card{padding:12px 14px;margin-top:16px}
+.dev-row{display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+.dev-row:last-child{border:none}
+.dev-row svg{width:18px;height:18px;color:var(--cyan)}
+.dev-row b{font-size:11px}
+.dev-row span{font-size:10px;color:var(--muted);margin-left:auto}
+.dev-row near{color:var(--cyan)}
+.dev-pic{position:relative;display:flex;justify-content:center;margin:8px 0;flex:1;min-height:220px;max-height:380px}
+.dev-pic img{width:100%;max-width:340px;mix-blend-mode:screen;filter:drop-shadow(0 12px 26px rgba(0,0,0,.4));
+  -webkit-mask-image:radial-gradient(ellipse 88% 86% at 50% 50%,#000 74%,transparent 100%);mask-image:radial-gradient(ellipse 88% 86% at 50% 50%,#000 74%,transparent 100%)}
+.flow-btn{display:block;width:100%;border:none;border-radius:15px;padding:13px;color:#fff;font-size:12px;font-weight:800;background:linear-gradient(135deg,#5ee7ff,#3aa8ff);box-shadow:0 8px 22px rgba(94,231,255,.32);cursor:pointer;margin-top:6px}
+.flow-tip{text-align:center;font-size:9px;color:#8390b4;margin-top:10px;line-height:1.7}
+.ripple{position:absolute;border:2px solid var(--cyan);border-radius:50%;pointer-events:none;animation:rippleOut 1s ease-out forwards}
+@keyframes rippleOut{to{transform:scale(3.4);opacity:0}}
+/* AI 页 */
+.ai-hero{text-align:center;padding:12px 0 4px}
+.ai-hero img{width:200px;mix-blend-mode:screen;filter:drop-shadow(0 12px 22px rgba(0,0,0,.4));animation:floatPet 4s ease-in-out infinite;
+  -webkit-mask-image:radial-gradient(ellipse 74% 70% at 50% 48%,#000 56%,transparent 100%);mask-image:radial-gradient(ellipse 74% 70% at 50% 48%,#000 56%,transparent 100%)}
+.ai-hero h2{margin:6px 0 2px;font-size:17px;font-weight:900}
+.ai-hero p{margin:0;font-size:10px;color:var(--muted)}
+.field{margin-top:14px;padding:12px}
+.field label{font-size:10px;font-weight:800;color:var(--muted)}
+.field textarea{width:100%;height:74px;margin-top:8px;resize:none;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.28);color:#fff;padding:10px;font-size:11px;outline:none;font-family:inherit}
+.field textarea:focus{border-color:var(--cyan)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.chip{border:1px solid var(--line);background:rgba(255,255,255,.05);color:#9aa8c8;border-radius:999px;padding:6px 10px;font-size:9px;cursor:pointer}
+.chip.on{border-color:var(--pink);color:var(--pink);background:rgba(255,111,199,.14)}
+.gen-btn{display:block;width:100%;border:none;border-radius:14px;padding:13px;margin-top:12px;color:#fff;font-size:12px;font-weight:800;background:linear-gradient(135deg,#ff8fd0,#a06bff);box-shadow:0 8px 22px rgba(167,139,250,.3);cursor:pointer}
+.gen-btn:disabled{opacity:.5;cursor:wait}
+.ai-result{margin-top:12px;padding:12px;text-align:center;display:none}
+.ai-result.show{display:block;animation:pageIn .4s ease}
+.ai-result img{width:170px;mix-blend-mode:screen}
+.ai-result p{font-size:10px;color:var(--muted);margin:4px 0 0}
+/* 底部导航 */
+.tabbar{position:absolute;bottom:0;left:0;right:0;z-index:20;height:74px;display:flex;justify-content:space-around;align-items:center;padding-bottom:env(safe-area-inset-bottom);
+  background:linear-gradient(180deg,rgba(12,18,48,.6),rgba(8,12,34,.96));border-top:1px solid rgba(255,255,255,.1);backdrop-filter:blur(16px)}
+.tab{border:none;background:none;color:#7885a8;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:9px;font-weight:700;cursor:pointer;width:56px}
+.tab svg{width:21px;height:21px}
+.tab.on{color:var(--cyan)}
+.tab.on svg{filter:drop-shadow(0 0 8px rgba(94,231,255,.8))}
+/* 弹层 */
+.mask{position:absolute;inset:0;background:rgba(3,6,20,.6);z-index:30;opacity:0;pointer-events:none;transition:.2s}
+.mask.show{opacity:1;pointer-events:auto}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:31;background:linear-gradient(180deg,#1a2350,#0d1435);border-top:1px solid var(--line);border-radius:22px 22px 0 0;padding:18px 16px calc(env(safe-area-inset-bottom) + 20px);transform:translateY(105%);transition:.28s cubic-bezier(.2,.8,.3,1)}
+.sheet.show{transform:none}
+.sheet h3{margin:0 0 12px;font-size:14px}
+.sheet-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.sheet-item{border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.05);padding:10px 4px;text-align:center;cursor:pointer;font-size:9px}
+.sheet-item svg{width:24px;height:24px;margin-bottom:4px}
+.sheet-input{width:100%;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.3);color:#fff;padding:11px;font-size:12px;outline:none}
+.sheet-send{width:100%;border:none;border-radius:12px;padding:10px;margin-top:10px;background:linear-gradient(135deg,#5ee7ff,#3aa8ff);color:#fff;font-weight:800;font-size:11px;cursor:pointer}
+.toast{position:absolute;top:56px;left:50%;transform:translate(-50%,-14px);background:rgba(10,16,44,.92);border:1px solid var(--line);color:#fff;padding:9px 15px;border-radius:999px;font-size:11px;z-index:50;opacity:0;transition:.25s;pointer-events:none;white-space:nowrap;max-width:88%;overflow:hidden;text-overflow:ellipsis}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.heart{position:absolute;z-index:40;width:20px;height:20px;pointer-events:none;animation:heartUp 1.1s ease-out forwards}
+@keyframes heartUp{0%{opacity:0;transform:translateY(0) scale(.5)}30%{opacity:1}100%{opacity:0;transform:translateY(-110px) scale(1.3)}}
+/* 3D 宠物查看器 */
+.pet3d{position:absolute;inset:0;width:100%;height:100%;z-index:2;touch-action:none;cursor:grab}
+.pet3d:active{cursor:grabbing}
+.rotate-hint{position:absolute;left:50%;bottom:2px;transform:translateX(-50%);z-index:4;font-size:9px;color:rgba(190,215,255,.75);letter-spacing:.5px;pointer-events:none;white-space:nowrap;text-shadow:0 1px 4px #000}
+.reset-view{position:absolute;right:2px;bottom:0;z-index:5;border:1px solid var(--line);background:rgba(10,18,46,.6);color:#bcd3ff;border-radius:8px;font-size:9px;padding:4px 8px;cursor:pointer;backdrop-filter:blur(6px)}
+.spin-btns{position:absolute;left:6px;bottom:0;z-index:6;display:flex;gap:5px}
+.spin-btns button{width:28px;height:24px;border:1px solid var(--line);background:rgba(10,18,46,.68);color:#bcd3ff;border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;backdrop-filter:blur(6px)}
+.spin-btns svg{width:15px;height:15px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="19" cy="12" r="1.8" fill="currentColor"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-paw" viewBox="0 0 24 24"><ellipse cx="12" cy="15" rx="6" ry="5" fill="currentColor"/><circle cx="5" cy="9" r="2.3" fill="currentColor"/><circle cx="10" cy="6" r="2.3" fill="currentColor"/><circle cx="15" cy="6" r="2.3" fill="currentColor"/><circle cx="20" cy="9" r="2.3" fill="currentColor"/></symbol>
+  <symbol id="i-dress" viewBox="0 0 24 24"><path d="M9 3l3 3 3-3 4 5-3 3v10H8V11L5 8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-device" viewBox="0 0 24 24"><rect x="3" y="4" width="12" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="16" y="8" width="6" height="12" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="i-ai" viewBox="0 0 24 24"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-gift" viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 13h18M12 9v12M12 9C7 9 6 4 9 4c2 0 3 5 3 5zM12 9c5 0 6-5 3-5-2 0-3 5-3 5z" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 8h8M8 12h8M8 16h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20C6 16 3 13 3 9.5 3 6.5 5.3 4.5 8 4.5c1.7 0 3 .9 4 2.2 1-1.3 2.3-2.2 4-2.2 2.7 0 5 2 5 5 0 3.5-3 6.5-9 10.5z" fill="currentColor"/></symbol>
+  <symbol id="i-fish" viewBox="0 0 24 24"><path d="M2 12c4-5 12-5 16 0l4-4v8l-4-4c-4 5-12 5-16 0z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="8" cy="11" r="1" fill="currentColor"/></symbol>
+  <symbol id="i-toy" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 3v18M3 12h18M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.4"/></symbol>
+  <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V6l10-2v12" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="6" cy="18" r="3" fill="currentColor"/><circle cx="16" cy="16" r="3" fill="currentColor"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M3 5h18v12H9l-6 4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-hand" viewBox="0 0 24 24"><path d="M8 13V5a2 2 0 0 1 4 0v6-2a2 2 0 0 1 4 0v2-1a2 2 0 0 1 4 0v6c0 4-3 6-7 6h-2c-3 0-5-2-6-5l-2-5a2 2 0 0 1 3-2z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+  <symbol id="i-headphone" viewBox="0 0 24 24"><path d="M4 14v-3a8 8 0 0 1 16 0v3" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="2" y="13" width="5" height="8" rx="2" fill="currentColor"/><rect x="17" y="13" width="5" height="8" rx="2" fill="currentColor"/></symbol>
+  <symbol id="i-cape" viewBox="0 0 24 24"><path d="M8 3l4 3 4-3 4 7-4 3v8H8v-8L4 10z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-boots" viewBox="0 0 24 24"><path d="M6 3h5v11l5 3v4H6zM13 3h5v14l-5-2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-crown" viewBox="0 0 24 24"><path d="M3 8l4 4 5-7 5 7 4-4-2 11H5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2l2.5 7H22l-6 4.5 2.3 7L12 17l-6.3 3.5L8 13.5 2 9h7.5z" fill="currentColor"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10z" fill="currentColor"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 19h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-tablet" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 18h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-tv" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 22h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-rotl" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-rotr" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-3-6.2M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</defs></svg>
+
+<div class="app" id="app">
+  <div class="stars" id="stars"></div>
+  <div class="glow g1"></div><div class="glow g2"></div><div class="glow g3"></div>
+  <div class="statusbar">
+    <span id="clock">12:24</span>
+    <div class="right"><span class="sig"><i></i><i></i><i></i><i></i></span><span class="wifi"></span><span class="bat"><i style="width:76%"></i></span></div>
+  </div>
+
+  <!-- 主页 -->
+  <section class="page active" id="p-home">
+    <div class="phead"><button class="icon-btn" onclick="toast('已经在家园啦')"><svg><use href="#i-back"/></svg></button><h1>星野宠物</h1><button class="icon-btn" onclick="toast('设置与帮助')"><svg><use href="#i-more"/></svg></button></div>
+    <div class="top-cards">
+      <div class="card top-card">
+        <div class="card-title">今日心情 <span class="more">···</span></div>
+        <div class="mini-pets"><img class="a" src="assets/pet-head-blue.png" alt=""><img src="assets/avatar.png" alt=""></div>
+        <div class="mood-txt" id="moodTxt">开心 92</div>
+      </div>
+      <div class="card top-card">
+        <div class="card-title">互动一下 <span class="more">···</span></div>
+        <div class="prop-row">
+          <div class="prop p1" data-prop="拍拍" title="拍拍"><svg><use href="#i-hand"/></svg></div>
+          <div class="prop p2" data-prop="喂食" title="喂食"><svg><use href="#i-fish"/></svg></div>
+          <div class="prop p3" data-prop="玩具" title="玩具"><svg><use href="#i-toy"/></svg></div>
+          <div class="prop p4" data-prop="音乐" title="音乐"><svg><use href="#i-music"/></svg></div>
+        </div>
+        <div class="mood-txt">点一下，陪陪星狸</div>
+      </div>
+    </div>
+    <div class="pet-stage" id="petStage">
+      <div class="bubble" id="bubbleHome">今天也要开心呀！</div>
+      <img id="petMain" src="assets/pet-main.png" alt="星狸" style="display:none">
+      <canvas id="sceneHome" class="pet3d"></canvas>
+      <div class="rotate-hint">拖动旋转 360° · 滚轮 / 双指缩放</div>
+      <div class="spin-btns"><button onclick="viewerHome.spin(-1)" title="左转"><svg><use href="#i-rotl"/></svg></button><button onclick="viewerHome.spin(1)" title="右转"><svg><use href="#i-rotr"/></svg></button></div>
+      <button class="reset-view" onclick="viewerHome.reset()">复位</button>
+    </div>
+    <div class="bottom-cards">
+      <div class="card bottom-card" onclick="claimTask()">
+        <div class="card-title">今日任务 <span class="more" id="taskState">可领取</span></div>
+        <div class="task-list">
+          <div class="task-ico"><svg><use href="#i-list"/></svg></div>
+          <div class="task-ico g"><svg><use href="#i-gift"/></svg></div>
+          <div class="task-ico p"><svg><use href="#i-paw"/></svg></div>
+        </div>
+      </div>
+      <div class="card bottom-card" onclick="go('device')">
+        <div class="card-title">设备联动 <span class="more">···</span></div>
+        <div class="device-ico"><svg><use href="#i-device"/></svg><span style="font-size:10px;color:#9aa8c8">跨设备陪伴</span><span class="wave"><i></i><i></i><i></i><i></i></span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 互动页 -->
+  <section class="page" id="p-pet">
+    <div class="card pet-info">
+      <img src="assets/avatar.png" alt="">
+      <div><div class="nm">星狸</div><div class="tags"><span class="tag">心情好</span><span class="tag p" id="intimacyTag">亲密度 76</span><span class="tag g">连续互动 5 天</span></div></div>
+    </div>
+    <div class="dance-stage" id="danceStage">
+      <div class="bubble" id="bubblePet">想听你喜欢的那首歌～</div>
+      <div class="sound s1pos"></div><div class="sound s2pos s2"></div>
+      <img class="pet" id="petDance" src="assets/pet-dance.png" alt="跳舞的星狸" style="display:none">
+      <canvas id="scenePet" class="pet3d"></canvas>
+      <div class="rotate-hint">拖动旋转 360°</div>
+      <div class="spin-btns"><button onclick="viewerPet.spin(-1)" title="左转"><svg><use href="#i-rotl"/></svg></button><button onclick="viewerPet.spin(1)" title="右转"><svg><use href="#i-rotr"/></svg></button></div>
+      <div class="side-actions">
+        <div class="side-btn" onclick="go('dress')"><svg><use href="#i-dress"/></svg>换装</div>
+        <div class="side-btn" onclick="openFeed()"><svg><use href="#i-fish"/></svg>喂食</div>
+        <div class="side-btn" onclick="playToy()"><svg><use href="#i-toy"/></svg>玩具</div>
+      </div>
+    </div>
+    <div class="big-actions">
+      <button class="big-btn c" id="btnRhythm"><svg><use href="#i-music"/></svg>节拍互动</button>
+      <button class="big-btn y" id="btnTalk"><svg><use href="#i-chat"/></svg>说句话</button>
+      <button class="big-btn p" id="btnPat"><svg><use href="#i-hand"/></svg>拍一拍</button>
+    </div>
+    <div class="ai-note">星狸的每一次回应，都由 AI 实时生成</div>
+  </section>
+
+  <!-- 装扮页 -->
+  <section class="page" id="p-dress">
+    <div class="phead"><button class="icon-btn" onclick="go('home')"><svg><use href="#i-back"/></svg></button><h1>我的星狸</h1><button class="icon-btn" onclick="toast('更多装扮即将上线')"><svg><use href="#i-more"/></svg></button></div>
+    <div class="card pet-info">
+      <img src="assets/avatar.png" alt="">
+      <div><div class="nm">星狸</div><div class="tags"><span class="tag">心情好</span><span class="tag p" id="intimacyTag2">亲密度 76</span><span class="tag g">连续互动 5 天</span></div></div>
+    </div>
+    <div style="font-size:10px;margin-top:10px;font-weight:700">今日状态：<span style="color:var(--cyan)">酷炫</span></div>
+    <div class="stat-grid">
+      <div class="stat"><svg style="color:var(--cyan)"><use href="#i-heart"/></svg><b id="statMood">92</b><small>心情</small></div>
+      <div class="stat"><svg style="color:var(--gold)"><use href="#i-fish"/></svg><b id="statHunger">76</b><small>饱食度</small></div>
+      <div class="stat"><svg style="color:var(--pink)"><use href="#i-paw"/></svg><b id="statIntimacy">88</b><small>亲密度</small></div>
+      <div class="stat"><svg style="color:var(--purple)"><use href="#i-star"/></svg><b>7</b><small>连续天</small></div>
+    </div>
+    <div class="dress-layout">
+      <div class="card dress-pet"><img src="assets/pet-dress.png" alt="装扮中的星狸"></div>
+      <div class="card dress-panel">
+        <div class="seg" id="segMain"><button class="on">服饰</button><button>配饰</button><button>场景</button></div>
+        <div class="subseg" id="segSub"><button class="on">套装</button><button>头饰</button><button>鞋履</button></div>
+        <div class="item-grid" id="itemGrid"></div>
+      </div>
+    </div>
+    <div class="dress-actions"><button class="save" onclick="saveDress()">保存造型</button><button class="rand" onclick="randomDress()">随机搭配</button></div>
+  </section>
+
+  <!-- 设备页 -->
+  <section class="page" id="p-device">
+    <div class="dev-title"><h2>跨设备陪伴</h2><p>把星狸流转到附近的鸿蒙设备</p></div>
+    <div class="card dev-card">
+      <div class="dev-row"><svg><use href="#i-phone"/></svg><b>当前设备：手机</b><span>在线</span></div>
+      <div class="dev-row"><svg><use href="#i-tablet"/></svg><b>附近设备：平板</b><span>可连接</span></div>
+      <div class="dev-row"><svg><use href="#i-tv"/></svg><b>附近设备：智慧屏</b><span>可连接</span></div>
+    </div>
+    <div class="dev-pic" id="devPic"><img src="assets/device-flow.png" alt="跨设备流转"></div>
+    <button class="flow-btn" onclick="flowDevice(event)">立即流转</button>
+    <div class="flow-tip">一碰即连，一碰续玩<br>星狸的状态与心情会同步到新设备</div>
+  </section>
+
+  <!-- AI 页 -->
+  <section class="page" id="p-ai">
+    <div class="ai-hero"><img src="assets/pet-main.png" alt=""><h2>AI 生成星狸</h2><p>描述你想要的模样，让 AI 帮你实现</p></div>
+    <div class="card field">
+      <label>描述一下你的星狸</label>
+      <textarea id="aiInput" placeholder="例如：戴着星空耳机、穿银色斗篷的霜蓝小狐狸"></textarea>
+      <div class="chips" id="aiChips"><span class="chip on">星空蓝</span><span class="chip">樱花粉</span><span class="chip">曜石黑</span><span class="chip">幻彩紫</span></div>
+      <button class="gen-btn" id="genBtn" onclick="generateAI()">生成我的星狸</button>
+    </div>
+    <div class="card ai-result" id="aiResult"><img src="assets/pet-dress.png" alt=""><p id="aiDesc"></p></div>
+  </section>
+
+  <nav class="tabbar">
+    <button class="tab on" data-tab="home"><svg><use href="#i-home"/></svg>主页</button>
+    <button class="tab" data-tab="pet"><svg><use href="#i-paw"/></svg>宠物</button>
+    <button class="tab" data-tab="dress"><svg><use href="#i-dress"/></svg>装扮</button>
+    <button class="tab" data-tab="device"><svg><use href="#i-device"/></svg>设备</button>
+    <button class="tab" data-tab="ai"><svg><use href="#i-ai"/></svg>AI生成</button>
+  </nav>
+
+  <div class="mask" id="mask"></div>
+  <div class="sheet" id="sheet"><h3 id="sheetTitle">提示</h3><div id="sheetBody"></div></div>
+  <div class="toast" id="toast"></div>
+</div>
+
+<script src="assets/three147.min.js"></script>
+<script src="assets/GLTFLoader.js"></script>
+<script>
+const KEY='star_pet_ui_v1';
+const def={mood:92,hunger:76,intimacy:88,coins:120,claimed:false,dress:0,style:'星空蓝'};
+let st=load();
+function load(){try{return {...def,...JSON.parse(localStorage.getItem(KEY))}}catch(e){return {...def}}}
+function save(){localStorage.setItem(KEY,JSON.stringify(st))}
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const clamp=v=>Math.max(0,Math.min(100,v));
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),1800)}
+function say(el,text){const b=$(el);b.textContent=text;b.classList.add('show');clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('show'),2200)}
+function hearts(host,n=6){for(let i=0;i<n;i++){const h=document.createElement('div');h.className='heart';h.innerHTML='<svg viewBox="0 0 24 24" fill="#ff8fd0"><use href="#i-heart"/></svg>';h.style.left=(35+Math.random()*30)+'%';h.style.top=(45+Math.random()*20)+'%';h.style.animationDelay=(i*.1)+'s';$(host).appendChild(h);setTimeout(()=>h.remove(),1300+i*100)}}
+function refresh(){
+  $('#moodTxt').textContent=(st.mood>=80?'开心':st.mood>=50?'平静':'想玩')+' '+st.mood;
+  $('#statMood').textContent=st.mood;$('#statHunger').textContent=st.hunger;$('#statIntimacy').textContent=st.intimacy;
+  $('#intimacyTag').textContent='亲密度 '+st.intimacy;$('#intimacyTag2').textContent='亲密度 '+st.intimacy;
+  $('#taskState').textContent=st.claimed?'已完成':'可领取';save();
+}
+function go(tab){
+  $$('.page').forEach(p=>p.classList.toggle('active',p.id==='p-'+tab));
+  $$('.tab').forEach(t=>t.classList.toggle('on',t.dataset.tab===tab));
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+$$('.tab').forEach(t=>t.addEventListener('click',()=>go(t.dataset.tab)));
+function openSheet(title,html){$('#sheetTitle').textContent=title;$('#sheetBody').innerHTML=html;$('#mask').classList.add('show');$('#sheet').classList.add('show')}
+function closeSheet(){$('#mask').classList.remove('show');$('#sheet').classList.remove('show')}
+$('#mask').addEventListener('click',closeSheet);
+
+/* 主页互动 */
+$$('[data-prop]').forEach(p=>p.addEventListener('click',()=>{
+  const name=p.dataset.prop;
+  if(name==='喂食'){
+    openSheet('给星狸喂食',`<div class="sheet-grid">
+      <div class="sheet-item" data-food="小鱼干"><svg><use href="#i-fish"/></svg><div>小鱼干</div></div>
+      <div class="sheet-item" data-food="星星饼干"><svg><use href="#i-star"/></svg><div>星星饼干</div></div>
+      <div class="sheet-item" data-food="牛奶"><svg><use href="#i-gift"/></svg><div>牛奶</div></div>
+      <div class="sheet-item" data-food="蛋糕"><svg><use href="#i-heart"/></svg><div>蛋糕</div></div>
+    </div>`);
+    $$('[data-food]').forEach(x=>x.onclick=()=>{st.hunger=clamp(st.hunger+12);st.intimacy=clamp(st.intimacy+2);closeSheet();refresh();toast('喂食成功，饱食度 +12');say('#bubbleHome','好好吃，谢谢你！');hearts('#p-home')});
+    return;
+  }
+  const map={拍拍:['mood',6,'被摸摸头啦～'],玩具:['mood',9,'再来一次嘛！'],音乐:['mood',5,'这首歌真好听～']};
+  const [key,val,msg]=map[name];st[key]=clamp(st[key]+val);st.intimacy=clamp(st.intimacy+1);
+  viewerHome.bump();
+  say('#bubbleHome',msg);hearts('#p-home',4);refresh();toast(name+'成功，心情 +'+val);
+}));
+function claimTask(){
+  if(st.claimed){toast('今天的任务已经完成啦');return}
+  st.claimed=true;st.coins+=100;st.intimacy=clamp(st.intimacy+5);refresh();
+  toast('任务奖励：100 星币');say('#bubbleHome','完成任务真开心！');hearts('#p-home',8);viewerHome.bump();
+}
+
+/* 宠物页 */
+function rhythm(){
+  viewerPet.setDancing(true);
+  st.mood=clamp(st.mood+8);st.intimacy=clamp(st.intimacy+3);refresh();
+  say('#bubblePet','跟着节奏一起摇摆～');hearts('#p-pet',8);toast('节拍互动，心情 +8');
+}
+function talk(){
+  openSheet('对星狸说句话',`<input class="sheet-input" id="talkInput" placeholder="想对星狸说什么？"><button class="sheet-send" onclick="sendTalk()">发送</button>`);
+  setTimeout(()=>$('#talkInput')?.focus(),100);
+}
+function sendTalk(){
+  const v=$('#talkInput').value.trim();if(!v){toast('先说点什么吧');return}
+  closeSheet();st.intimacy=clamp(st.intimacy+4);refresh();
+  const reply=['嗯嗯，我都记在心里啦！','和你聊天最开心了～','我也想对你说：今天要开心！','嘿嘿，再说一次嘛～'][Math.floor(Math.random()*4)];
+  say('#bubblePet',reply);hearts('#p-pet',5);toast('星狸回复了你');
+}
+function pat(){
+  viewerPet.bump();
+  st.mood=clamp(st.mood+6);st.intimacy=clamp(st.intimacy+2);refresh();
+  say('#bubblePet','拍拍头，好舒服呀～');hearts('#p-pet',6);toast('拍一拍，心情 +6');
+}
+function playToy(){go('pet');rhythm()}
+function openFeed(){go('pet');$$('[data-prop]')[1].click()}
+$('#btnRhythm').onclick=rhythm;$('#btnTalk').onclick=talk;$('#btnPat').onclick=pat;
+
+/* 装扮 */
+const dressItems=[
+  {n:'星海耳机',i:'i-headphone'},{n:'幻彩头饰',i:'i-crown'},{n:'星光项链',i:'i-star'},
+  {n:'银河斗篷',i:'i-cape'},{n:'星空套装',i:'i-dress'},{n:'霓虹短裙',i:'i-dress'},
+  {n:'水晶靴',i:'i-boots'},{n:'月光靴',i:'i-boots'},{n:'星尘拖鞋',i:'i-boots'},
+  {n:'星夜',i:'i-moon'},{n:'霓虹舞台',i:'i-star'},{n:'云端',i:'i-ai'}
+];
+function renderItems(){
+  const g=$('#itemGrid');g.innerHTML='';
+  dressItems.forEach((it,i)=>{
+    const d=document.createElement('div');d.className='item'+(st.dress===i?' sel':'');
+    d.innerHTML=`<div class="ico"><svg><use href="#${it.i}"/></svg></div><b>${it.n}</b><small>已拥有</small>`;
+    d.onclick=()=>{st.dress=i;renderItems();save();toast('已选择：'+it.n)};g.appendChild(d);
+  });
+}
+$('#segMain').addEventListener('click',e=>{if(e.target.tagName!=='BUTTON')return;$$('#segMain button').forEach(b=>b.classList.toggle('on',b===e.target));renderItems()});
+$('#segSub').addEventListener('click',e=>{if(e.target.tagName!=='BUTTON')return;$$('#segSub button').forEach(b=>b.classList.toggle('on',b===e.target))});
+function saveDress(){toast('造型已保存，星狸很喜欢！');st.intimacy=clamp(st.intimacy+3);refresh();hearts('#p-dress',6)}
+function randomDress(){st.dress=Math.floor(Math.random()*dressItems.length);renderItems();save();toast('随机搭配：'+dressItems[st.dress].n)}
+
+/* 设备流转 */
+function flowDevice(e){
+  const r=$('#devPic').getBoundingClientRect(),d=document.createElement('div');d.className='ripple';
+  d.style.left=(e.clientX-r.left)+'px';d.style.top=(e.clientY-r.top)+'px';d.style.width='60px';d.style.height='60px';
+  $('#devPic').appendChild(d);setTimeout(()=>d.remove(),1000);
+  toast('正在流转到平板…');setTimeout(()=>toast('流转成功，星狸已到达平板'),1100);
+}
+
+/* AI 生成 */
+$$('#aiChips .chip').forEach(c=>c.onclick=()=>{$$('#aiChips .chip').forEach(x=>x.classList.remove('on'));c.classList.add('on')});
+function generateAI(){
+  const v=$('#aiInput').value.trim()||'戴着星空耳机的霜蓝小狐狸';
+  const style=$('#aiChips .chip.on').textContent;st.style=style;save();
+  const btn=$('#genBtn');btn.disabled=true;btn.textContent='生成中…';
+  setTimeout(()=>{
+    btn.disabled=false;btn.textContent='生成我的星狸';
+    $('#aiDesc').textContent=style+' · '+v;
+    $('#aiResult').classList.add('show');toast('星狸已生成！');hearts('#p-ai',8);
+  },1200);
+}
+
+/* 星星背景 */
+(function(){
+  const box=$('#stars');for(let i=0;i<70;i++){
+    const s=document.createElement('i');const size=Math.random()*2+1;
+    s.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*100}%;width:${size}px;height:${size}px;animation-delay:${Math.random()*3}s`;
+    box.appendChild(s);
+  }
+  const t=new Date();$('#clock').textContent=String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0');
+})();
+/* ================= 3D 宠物查看器 ================= */
+function buildPet(){
+  const g=new THREE.Group();
+  const fur=new THREE.MeshPhysicalMaterial({color:0x81a9ff,roughness:.38,metalness:.04,clearcoat:.55,clearcoatRoughness:.3});
+  const furDark=new THREE.MeshPhysicalMaterial({color:0x5d7fe0,roughness:.44,clearcoat:.35});
+  const white=new THREE.MeshPhysicalMaterial({color:0xeaf4ff,roughness:.5,clearcoat:.2});
+  const pink=new THREE.MeshStandardMaterial({color:0xff9ec4,roughness:.6});
+  const dark=new THREE.MeshPhysicalMaterial({color:0x0e1430,roughness:.06,metalness:.25});
+  const cyan=new THREE.MeshStandardMaterial({color:0x5ee7ff,emissive:0x2b9fd0,emissiveIntensity:.65,roughness:.24});
+  const sph=new THREE.SphereGeometry(1,32,24);
+  const add=(parent,geo,mat,x,y,z,sx=1,sy=1,sz=1)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;parent.add(m);return m};
+  add(g,sph,fur,0,1.05,0,.92,1.02,.82);
+  add(g,sph,white,0,.98,.62,.6,.68,.32);
+  [[-.5,.35,.55],[.5,.35,.55],[-.5,.35,-.5],[.5,.35,-.5]].forEach(p=>add(g,sph,furDark,p[0],p[1],p[2],.28,.34,.3));
+  const head=new THREE.Group();head.position.set(0,2.15,.06);g.add(head);
+  const H=(geo,mat,x,y,z,sx=1,sy=1,sz=1)=>add(head,geo,mat,x,y,z,sx,sy,sz);
+  H(sph,fur,0,0,0,.82,.78,.72);
+  H(sph,white,0,-.16,.58,.48,.38,.3);
+  const cone=new THREE.ConeGeometry(1,1,4);
+  [-1,1].forEach(s=>{
+    const e=H(cone,fur,s*.52,.72,-.02,.32,.62,.28);e.rotation.z=-s*.22;
+    const ei=H(cone,pink,s*.52,.7,.12,.17,.38,.12);ei.rotation.z=-s*.22;
+  });
+  const shine=new THREE.MeshBasicMaterial({color:0xffffff});
+  [-1,1].forEach(s=>{
+    H(sph,dark,s*.31,.06,.66,.17,.21,.1);
+    H(sph,shine,s*.31-.05,.12,.74,.055,.07,.03);
+    H(sph,shine,s*.31+.05,-.03,.74,.03,.04,.02);
+  });
+  H(sph,pink,0,-.16,.88,.1,.07,.06);
+  const mouth=new THREE.Mesh(new THREE.TorusGeometry(.12,.025,8,16,Math.PI),dark);mouth.position.set(0,-.28,.84);mouth.rotation.z=Math.PI;head.add(mouth);
+  const band=new THREE.Mesh(new THREE.TorusGeometry(.86,.075,10,36,Math.PI),cyan);band.position.set(0,.08,0);band.rotation.z=Math.PI;head.add(band);
+  [-1,1].forEach(s=>{
+    const cup=new THREE.Mesh(new THREE.CylinderGeometry(.28,.28,.16,24),cyan);cup.position.set(s*.86,0,.02);cup.rotation.z=Math.PI/2;head.add(cup);
+    const inner=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.17,24),dark);inner.position.set(s*.94,0,.02);inner.rotation.z=Math.PI/2;head.add(inner);
+  });
+  const tail=new THREE.Group();tail.position.set(0,.95,-.62);g.add(tail);
+  [[0,0,0,.34],[0,.28,-.18,.3],[.12,.52,-.3,.25],[.26,.72,-.36,.19]].forEach((p,i)=>add(tail,sph,i>1?furDark:fur,p[0],p[1],p[2],p[3],p[3],p[3]));
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(1.35,.045,10,64),new THREE.MeshBasicMaterial({color:0x5ee7ff}));ring.rotation.x=Math.PI/2;ring.position.y=.06;g.add(ring);
+  const disc=new THREE.Mesh(new THREE.CircleGeometry(1.32,48),new THREE.MeshBasicMaterial({color:0x2a8fd0,transparent:true,opacity:.16,side:THREE.DoubleSide}));disc.rotation.x=-Math.PI/2;disc.position.y=.04;g.add(disc);
+  return {group:g,head,tail,ring};
+}
+function rigStaticMesh(mesh){
+  const geo=mesh.geometry;geo.computeBoundingBox();
+  const bb=geo.boundingBox,size=bb.getSize(new THREE.Vector3()),min=bb.min;
+  const h=size.y||1,d=size.z||1,pos=geo.attributes.position;
+  const si=new Uint16Array(pos.count*4),sw=new Float32Array(pos.count*4);
+  for(let i=0;i<pos.count;i++){
+    const y=pos.getY(i),z=pos.getZ(i),t=(y-min.y)/h,tz=(z-min.z)/d;
+    let idx=1;
+    if(t>0.72)idx=2;
+    else if(t<0.26)idx=3;
+    else if(tz<0.32&&t>0.34)idx=4;
+    si[i*4]=idx;sw[i*4]=1;
+  }
+  geo.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(si,4));
+  geo.setAttribute('skinWeight',new THREE.Float32BufferAttribute(sw,4));
+  const root=new THREE.Bone();
+  const body=new THREE.Bone();body.position.y=min.y+h*.4;root.add(body);
+  const head=new THREE.Bone();head.position.y=h*.38;body.add(head);
+  const legs=new THREE.Bone();legs.position.y=min.y;root.add(legs);
+  const tail=new THREE.Bone();tail.position.set(0,h*.1,-d*.25);body.add(tail);
+  const skeleton=new THREE.Skeleton([root,body,head,legs,tail]);
+  const skinned=new THREE.SkinnedMesh(geo,mesh.material);
+  skinned.position.copy(mesh.position);skinned.rotation.copy(mesh.rotation);skinned.scale.copy(mesh.scale);
+  skinned.add(root);skinned.bind(skeleton);
+  return {mesh:skinned,bones:{head,tail,legs,body}};
+}
+function createViewer(canvasId){
+  const canvas=document.getElementById(canvasId);
+  const noop={reset(){},bump(){},setDancing(){}};
+  if(!window.THREE)return noop;
+  let renderer;try{renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true})}catch(e){return noop}
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  if(THREE.SRGBColorSpace)renderer.outputColorSpace=THREE.SRGBColorSpace;else renderer.outputEncoding=THREE.sRGBEncoding;
+  renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.25;
+  const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(34,1,.1,100);cam.position.set(0,2.6,7.2);
+  scene.add(new THREE.AmbientLight(0x9fb4ff,1.1));
+  const key=new THREE.DirectionalLight(0xffffff,1.6);key.position.set(3,6,5);scene.add(key);
+  const r1=new THREE.PointLight(0x5ee7ff,3,12);r1.position.set(-3,2.5,2);scene.add(r1);
+  const r2=new THREE.PointLight(0xff6fc7,2.4,12);r2.position.set(3,2,-2.5);scene.add(r2);
+  const pet=buildPet();scene.add(pet.group);
+  let rig=null,holder=null;
+  if(THREE.GLTFLoader){
+    new THREE.GLTFLoader().load('assets/pet-model-min.glb',gltf=>{
+      const model=gltf.scene;model.updateMatrixWorld(true);
+      const box=new THREE.Box3().setFromObject(model),size=box.getSize(new THREE.Vector3());
+      const s=3.0/(Math.max(size.x,size.y,size.z)||1);model.scale.setScalar(s);
+      const c=box.getCenter(new THREE.Vector3()).multiplyScalar(s);
+      model.position.set(-c.x,-c.y+1.55,-c.z);
+      let src=null;model.traverse(o=>{if(o.isMesh&&!src)src=o});
+      if(src){
+        rig=rigStaticMesh(src);model.remove(src);model.add(rig.mesh);
+        scene.remove(pet.group);scene.add(model);holder=model;
+      }
+    },undefined,e=>console.warn('GLB load failed',e));
+  }
+  const initAngle=parseFloat(new URLSearchParams(location.search).get('angle'));
+  let ry=isNaN(initAngle)?.25:initAngle,rx=-.06,vy=0,vx=0,drag=false,lx=0,ly=0,zoom=7.2,bumpT=0,danceT=0;
+  function resize(){const r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;renderer.setSize(r.width,r.height,false);cam.aspect=r.width/r.height;cam.updateProjectionMatrix()}
+  new ResizeObserver(resize).observe(canvas);resize();
+  canvas.addEventListener('pointerdown',e=>{drag=true;lx=e.clientX;ly=e.clientY;canvas.setPointerCapture(e.pointerId)});
+  canvas.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-lx,dy=e.clientY-ly;lx=e.clientX;ly=e.clientY;vy=dx*.008;vx=dy*.005;ry+=vy;rx=clamp(rx+vx,-.45,.35)});
+  const up=()=>drag=false;canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',up);
+  canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=clamp(zoom+e.deltaY*.005,5.2,10.5)},{passive:false});
+  let pinch=0;
+  canvas.addEventListener('touchmove',e=>{if(e.touches.length===2){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);if(pinch)zoom=clamp(zoom+(pinch-d)*.012,5.2,10.5);pinch=d}});
+  canvas.addEventListener('touchend',()=>pinch=0);
+  function frame(t){
+    requestAnimationFrame(frame);
+    if(!canvas.offsetParent)return;
+    if(!drag){vy*=.95;vx*=.94;ry+=vy+.004;rx=clamp(rx+vx,-.45,.35)}
+    if(bumpT>0)bumpT-=.016;
+    if(danceT>0)danceT-=.016;
+    const obj=holder||pet.group;obj.rotation.y=ry;obj.rotation.x=rx;
+    if(rig){
+      const b=rig.bones;
+      b.head.rotation.y=Math.sin(t/900)*.3;
+      b.head.rotation.x=Math.sin(t/1300)*.12;
+      b.tail.rotation.y=Math.sin(t/320)*.55;
+      b.tail.rotation.x=Math.sin(t/700)*.14;
+      b.body.rotation.z=danceT>0?Math.sin(t/180)*.1:Math.sin(t/1600)*.03;
+      if(danceT>0){b.head.rotation.z=Math.sin(t/200)*.18;b.legs.rotation.x=Math.sin(t/140)*.3}
+      else if(bumpT>0){b.legs.rotation.x=-Math.sin(bumpT*9)*.35;b.head.rotation.x-=Math.sin(bumpT*9)*.18}
+      else{b.head.rotation.z=0;b.legs.rotation.x=0}
+    }else{
+      if(bumpT>0)pet.group.position.y=Math.abs(Math.sin(bumpT*9))*.38*(bumpT/.6);else pet.group.position.y=0;
+      if(danceT>0){pet.group.rotation.z=Math.sin(t/90)*.1;pet.group.position.y=Math.abs(Math.sin(t/110))*.18}
+      else if(bumpT<=0)pet.group.rotation.z=0;
+      pet.group.scale.y=1+Math.sin(t/540)*.015;
+      pet.tail.rotation.z=Math.sin(t/380)*.22;pet.head.rotation.z=Math.sin(t/700)*.035;pet.ring.rotation.z+=.004;
+    }
+    cam.position.z+=(zoom-cam.position.z)*.12;cam.lookAt(0,1.55,0);
+    renderer.render(scene,cam);
+  }
+  requestAnimationFrame(frame);
+  return {reset(){ry=.25;rx=-.06;vy=vx=0;zoom=7.2},bump(){bumpT=.6},setDancing(v){danceT=v?3.5:0},spin(d){vy=d*.14}};
+}
+let viewerHome=createViewer('sceneHome'),viewerPet=createViewer('scenePet');
+renderItems();refresh();
+if(['home','pet','dress','device','ai'].includes(location.hash.slice(1)))go(location.hash.slice(1));
+</script>
+</body>
+</html>

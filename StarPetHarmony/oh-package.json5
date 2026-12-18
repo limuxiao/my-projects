@@ -1,0 +1,11 @@
+{
+  "modelVersion": "5.0.0",
+  "name": "starpetharmony",
+  "version": "1.0.0",
+  "description": "Star Pet HarmonyOS demo",
+  "main": "",
+  "author": "",
+  "license": "Apache-2.0",
+  "dependencies": {},
+  "devDependencies": {}
+}
